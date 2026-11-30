@@ -8,6 +8,11 @@
   ],
   "method": "POST",
   "uri": "{{ROLE_ASSIGNMENT_URL}}/am/role-assignments/query",
+  "users": {
+    "invokingUser": {
+      "_extends_": "AmBeftaUser1"
+    }
+  },
   "request": {
     "headers": {
       "Authorization": "[[DEFAULT_AUTO_VALUE]]",
