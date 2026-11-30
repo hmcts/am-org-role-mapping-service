@@ -33,7 +33,7 @@ Feature: F-023 : IRM Refresh
   Scenario: must successfully create judicial role mapping for Tribunal Member - Fee Paid appointment
     Given a user with [an active IDAM profile with full permissions],
     And a successful call [to delete existing role assignments corresponding to the test actorId] as in [F-023_DeleteDataForJudicialASBRoleAssignments],
-    And a successful call [to delete user from IRM Queue] as in [F-023_DeleteIrmQueueEntryForUser],
+    And a successful call [to delete user from IRM Queue] as in [S-023.02__DeleteIrmQueueEntryForUser],
     And a successful call [to publish existing JRD user ids to endpoint] as in [F-023_PushMessageToJRDService],
     And the request [contains the actorIds of the user just published],
     And a wait time of [5] seconds [to allow for service bus to process the request]
@@ -52,7 +52,7 @@ Feature: F-023 : IRM Refresh
   Scenario: must successfully create org role mapping for Legal Caseworker and Senior Legal Caseworker
     Given a user with [an active IDAM profile with full permissions],
     And a successful call [to delete existing role assignments corresponding to the test actorId] as in [F-023_DeleteDataForCaseworkerASBRoleAssignments],
-    And a successful call [to delete user from IRM Queue] as in [F-023_DeleteIrmQueueEntryForUser],
+    And a successful call [to delete user from IRM Queue] as in [S-023.03__DeleteIrmQueueEntryForUser],
     And a successful call [to publish existing CRD user ids to endpoint] as in [F-023_PushMessageToCRDService],
     And the request [contains the actorId of the user just published who has Legal Caseworker role],
     And the request [contains the actorId of the user just published who has Senior Legal Caseworker role],
@@ -72,7 +72,7 @@ Feature: F-023 : IRM Refresh
   Scenario: must successfully refresh judicial user org roles for a job
     Given a user with [an active IDAM profile with full permissions],
     And a successful call [to insert new job in ORM DB to initiate Refresh process] as in [F-023_InsertJudicialJobForRefreshAPI],
-    And a successful call [to delete user from IRM Queue] as in [F-023_DeleteIrmQueueEntryForUser],
+    And a successful call [to delete user from IRM Queue] as in [S-023.04__DeleteIrmQueueEntryForUser],
     And a successful call [to delete existing role assignments corresponding to the test actorId] as in [F-023_DeleteDataForJudicialRefreshRoleAssignments],
     And the request [contains an existing job details],
     When a request is prepared with appropriate values,
@@ -94,7 +94,7 @@ Feature: F-023 : IRM Refresh
   Scenario: must successfully refresh staff user org roles for a job
     Given a user with [an active IDAM profile with full permissions],
     And a successful call [to insert new job in ORM DB to initiate Refresh process] as in [F-023_InsertCaseworkerJobForRefreshAPI],
-    And a successful call [to delete user from IRM Queue] as in [F-023_DeleteIrmQueueEntryForUser],
+    And a successful call [to delete user from IRM Queue] as in [S-023.05__DeleteIrmQueueEntryForUser],
     And a successful call [to delete existing role assignments corresponding to the test actorId] as in [F-023_DeleteDataForCaseworkerRefreshRoleAssignments],
     And the request [contains an existing job details],
     When a request is prepared with appropriate values,
