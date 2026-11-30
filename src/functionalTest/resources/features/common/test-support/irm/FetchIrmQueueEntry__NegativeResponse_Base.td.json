@@ -3,6 +3,9 @@
   "_extends_": "FetchIrmQueueEntry__Base",
 
   "expectedResponse": {
-    "_extends_": "Common_404_Response"
+    "_extends_": "Common_404_Response",
+    "headers": {
+      "_extends_": "Common_404_Response_Headers"
+    }
   }
 }
