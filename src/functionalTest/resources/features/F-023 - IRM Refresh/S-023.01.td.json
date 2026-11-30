@@ -9,6 +9,7 @@
   "method": "POST",
   "uri": "{{ROLE_ASSIGNMENT_URL}}/am/role-assignments/query",
   "specs": [
+    "an active IDAM profile with full permissions",
     "a judicial profile that supports judicial bookings",
 
     "contains the actorId of the user having existing judicial role assignments",

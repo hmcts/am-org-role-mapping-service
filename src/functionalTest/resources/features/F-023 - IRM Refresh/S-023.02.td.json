@@ -1,14 +1,21 @@
 {
   "_guid_": "S-023.02",
   "title": "must successfully create judicial role mapping for Tribunal Member - Fee Paid appointment",
-  "_extends_": "F-023_Test_Data_Base",
   "specs": [
+    "an active IDAM profile with full permissions",
     "contains the actorIds of the user just published"
   ],
   "method": "POST",
   "uri": "{{ROLE_ASSIGNMENT_URL}}/am/role-assignments/query",
+  "users": {
+    "invokingUser": {
+      "_extends_": "AmBeftaUser1"
+    }
+  },
   "request": {
     "headers": {
+      "Authorization": "[[DEFAULT_AUTO_VALUE]]",
+      "ServiceAuthorization": "${[scenarioContext][customValues][generateS2STokenForOrm]}",
       "sort": "roleName",
       "direction": "ASC",
       "Content-Type": "application/vnd.uk.gov.hmcts.role-assignment-service.post-assignment-query-request+json;charset=UTF-8;version=2.0"
