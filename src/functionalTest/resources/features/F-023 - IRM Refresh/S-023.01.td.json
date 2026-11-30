@@ -1,8 +1,13 @@
 {
   "_guid_": "S-023.01",
   "title": "must successfully create irm queue entry based on judicial role assignments for a user having single judicial booking",
-  "_extends_": "F-023_Test_Data_Base",
-
+  "productName": "Role Assignment Service",
+  "operationName": "Fetch Assignment From Role Assignment Service",
+  "specs": [
+    "an active IDAM profile with full permissions"
+  ],
+  "method": "POST",
+  "uri": "{{ROLE_ASSIGNMENT_URL}}/am/role-assignments/query",
   "specs": [
     "a judicial profile that supports judicial bookings",
 
@@ -20,6 +25,11 @@
   },
 
   "request": {
+    "headers": {
+      "Authorization": "[[DEFAULT_AUTO_VALUE]]",
+      "ServiceAuthorization": "${[scenarioContext][customValues][generateS2STokenForOrm]}",
+      "Content-Type": "application/json"
+    },
     "body": {
       "actorId": ["${[scenarioContext][testData][users][invokingUser][id]}"],
       "roleName" : ["judge", "fee-paid-judge"],
