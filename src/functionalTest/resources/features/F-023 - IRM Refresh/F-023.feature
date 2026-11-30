@@ -42,8 +42,8 @@ Feature: F-023 : IRM Refresh
     Then a positive response is received,
     And the response has all other details as expected
     And a successful call [to delete existing role assignments corresponding to the test actorId] as in [F-023_DeleteDataForJudicialASBRoleAssignments],
-    And a successful call [to verify user from IRM Queue] as in [F-023_VerifyJudicialIrmQueueEntryForUser],
-    And a successful call [to delete user from IRM Queue] as in [F-023_DeleteIrmQueueEntryForUser].
+    And a successful call [to verify user from IRM Queue] as in [S-023.02__VerifyJudicialIrmQueueEntryForUser],
+    And a successful call [to delete user from IRM Queue] as in [S-023.02__DeleteIrmQueueEntryForUser].
 
   # Copy of Caseworker ASB (F-011 > S-211)
   @S-023.03
@@ -62,8 +62,8 @@ Feature: F-023 : IRM Refresh
     Then a positive response is received,
     And the response has all other details as expected
     And a successful call [to delete existing role assignments corresponding to the test actorId] as in [F-023_DeleteDataForCaseworkerASBRoleAssignments],
-    And a successful call [to verify user from IRM Queue] as in [F-023_VerifyCaseworkerIrmQueueEntryForUser],
-    And a successful call [to delete user from IRM Queue] as in [F-023_DeleteIrmQueueEntryForUser].
+    And a successful call [to verify user from IRM Queue] as in [S-023.03__VerifyCaseworkerIrmQueueEntryForUser],
+    And a successful call [to delete user from IRM Queue] as in [S-023.03__DeleteIrmQueueEntryForUser].
 
   # Copy of Judicial Refresh Job (F-002 > S-012)
   @S-023.04
@@ -84,8 +84,8 @@ Feature: F-023 : IRM Refresh
     And a successful call [to delete job details from ORM DB] as in [F-023_DeleteJudicialJobFromORMDB],
     And a successful call [to fetch role assignments from Role Assignment Service] as in [F-023_FetchJudicialRoleAssignments],
     And a successful call [to delete existing role assignments corresponding to the test actorId] as in [F-023_DeleteDataForJudicialRefreshRoleAssignments],
-    And a successful call [to verify user from IRM Queue] as in [F-023_VerifyJudicialIrmQueueEntryForUser],
-    And a successful call [to delete user from IRM Queue] as in [F-023_DeleteIrmQueueEntryForUser].
+    And a successful call [to verify user from IRM Queue] as in [S-023.04__VerifyJudicialIrmQueueEntryForUser],
+    And a successful call [to delete user from IRM Queue] as in [S-023.04__DeleteIrmQueueEntryForUser].
 
   # Copy of Judicial Refresh Job (F-002 > S-011)
   @S-023.05
@@ -106,5 +106,5 @@ Feature: F-023 : IRM Refresh
     And a successful call [to delete job details from ORM DB] as in [F-023_DeleteCaseworkerJobFromORMDB],
     And a successful call [to fetch role assignments from Role Assignment Service] as in [F-023_FetchCaseworkerRoleAssignments],
     And a successful call [to delete existing role assignments corresponding to the test actorId] as in [F-023_DeleteDataForCaseworkerRefreshRoleAssignments],
-    And a successful call [to verify user from IRM Queue] as in [F-023_VerifyCaseworkerIrmQueueEntryForUser],
-    And a successful call [to delete user from IRM Queue] as in [F-023_DeleteIrmQueueEntryForUser].
+    And a successful call [to verify user from IRM Queue] as in [S-023.05__VerifyCaseworkerIrmQueueEntryForUser],
+    And a successful call [to delete user from IRM Queue] as in [S-023.05__DeleteIrmQueueEntryForUser].

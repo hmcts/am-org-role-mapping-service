@@ -1,0 +1,15 @@
+{
+  "_guid_": "S-023.05__VerifyCaseworkerIrmQueueEntryForUser",
+  "_extends_": "FetchIrmQueueEntry__NegativeResponse_Base",
+  "specs": [
+    "to verify user from IRM Queue"
+  ],
+  "request": {
+    "queryParams": {
+      "userId": "${[scenarioContext][parentContext][testData][request][body][userIds][0]}"
+    }
+  },
+  "expectedResponse": {
+    "_extends_": "Common_404_Response"
+  }
+}
