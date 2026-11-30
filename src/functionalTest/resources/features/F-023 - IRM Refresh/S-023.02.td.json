@@ -5,6 +5,8 @@
     "an active IDAM profile with full permissions",
     "contains the actorIds of the user just published"
   ],
+  "productName": "Role Assignment Service",
+  "operationName": "Fetch Assignment From Role Assignment Service",
   "method": "POST",
   "uri": "{{ROLE_ASSIGNMENT_URL}}/am/role-assignments/query",
   "users": {

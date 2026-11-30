@@ -1,5 +1,5 @@
 {
-  "_guid_": "F-023_FetchRoleAssignments",
+  "_guid_": "F-023_FetchJudicialRoleAssignments",
   "title": "must successfully fetch role assignments from Role Assignment Service",
   "productName": "Organisation Role Mapping",
   "operationName": "Refresh API",
@@ -10,6 +10,8 @@
   "uri": "{{ROLE_ASSIGNMENT_URL}}/am/role-assignments/query",
   "request": {
     "headers": {
+      "Authorization": "[[DEFAULT_AUTO_VALUE]]",
+      "ServiceAuthorization": "${[scenarioContext][customValues][generateS2STokenForOrm]}",
       "sort": "roleName",
       "direction": "ASC",
       "Content-Type": "application/vnd.uk.gov.hmcts.role-assignment-service.post-assignment-query-request+json;charset=UTF-8;version=2.0"

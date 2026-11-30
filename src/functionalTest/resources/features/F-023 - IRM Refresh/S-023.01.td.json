@@ -1,13 +1,6 @@
 {
   "_guid_": "S-023.01",
   "title": "must successfully create irm queue entry based on judicial role assignments for a user having single judicial booking",
-  "productName": "Role Assignment Service",
-  "operationName": "Fetch Assignment From Role Assignment Service",
-  "specs": [
-    "an active IDAM profile with full permissions"
-  ],
-  "method": "POST",
-  "uri": "{{ROLE_ASSIGNMENT_URL}}/am/role-assignments/query",
   "specs": [
     "an active IDAM profile with full permissions",
     "a judicial profile that supports judicial bookings",
@@ -18,6 +11,10 @@
     "contains a bookable fee-paid-judge role-assignment",
     "contains one booked judge/fee-paid role-assignment"
   ],
+  "productName": "Role Assignment Service",
+  "operationName": "Fetch Assignment From Role Assignment Service",
+  "method": "POST",
+  "uri": "{{ROLE_ASSIGNMENT_URL}}/am/role-assignments/query",
 
   "users": {
     "invokingUser": {

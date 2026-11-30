@@ -6,6 +6,8 @@
     "contains the actorId of the user just published who has Legal Caseworker role",
     "contains the actorId of the user just published who has Senior Legal Caseworker role"
   ],
+  "productName": "Role Assignment Service",
+  "operationName": "Fetch Assignment From Role Assignment Service",
   "method": "POST",
   "uri": "{{ROLE_ASSIGNMENT_URL}}/am/role-assignments/query",
   "users": {
