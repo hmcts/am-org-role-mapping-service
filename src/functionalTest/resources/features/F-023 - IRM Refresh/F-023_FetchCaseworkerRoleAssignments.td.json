@@ -1,8 +1,8 @@
 {
   "_guid_": "F-023_FetchCaseworkerRoleAssignments",
   "title": "must successfully fetch role assignments from Role Assignment Service",
-  "_extends_": "F-023_Test_Data_Base",
-
+  "productName": "Organisation Role Mapping",
+  "operationName": "Refresh API",
   "specs": [
     "to fetch role assignments from Role Assignment Service"
   ],
