@@ -33,7 +33,7 @@
       "roleAssignmentResponse": [{
         "id" : "[[ANYTHING_PRESENT]]",
         "actorIdType" : "IDAM",
-        "actorId": "${[scenarioContext][parentContext][testData][request][body][userIds][0]}",
+        "actorId": "${[scenarioContext][testData][request][body][queryRequests][0][actorId][0]}",
         "roleType" : "ORGANISATION",
         "roleName" : "case-allocator",
         "classification" : "PUBLIC",
@@ -49,7 +49,7 @@
       }, {
         "id" : "[[ANYTHING_PRESENT]]",
         "actorIdType" : "IDAM",
-        "actorId": "${[scenarioContext][parentContext][testData][request][body][userIds][0]}",
+        "actorId": "${[scenarioContext][testData][request][body][queryRequests][0][actorId][0]}",
         "roleType" : "ORGANISATION",
         "roleName" : "hearing-manager",
         "classification" : "PUBLIC",
@@ -65,7 +65,7 @@
       }, {
         "id" : "[[ANYTHING_PRESENT]]",
         "actorIdType" : "IDAM",
-        "actorId": "${[scenarioContext][parentContext][testData][request][body][userIds][0]}",
+        "actorId": "${[scenarioContext][testData][request][body][queryRequests][0][actorId][0]}",
         "roleType" : "ORGANISATION",
         "roleName" : "hearing-viewer",
         "classification" : "PUBLIC",
@@ -81,7 +81,7 @@
       }, {
         "id" : "[[ANYTHING_PRESENT]]",
         "actorIdType" : "IDAM",
-        "actorId": "${[scenarioContext][parentContext][testData][request][body][userIds][0]}",
+        "actorId": "${[scenarioContext][testData][request][body][queryRequests][0][actorId][0]}",
         "roleType" : "ORGANISATION",
         "roleName" : "senior-tribunal-caseworker",
         "classification" : "PUBLIC",
@@ -98,7 +98,7 @@
       }, {
         "id" : "[[ANYTHING_PRESENT]]",
         "actorIdType" : "IDAM",
-        "actorId": "${[scenarioContext][parentContext][testData][request][body][userIds][0]}",
+        "actorId": "${[scenarioContext][testData][request][body][queryRequests][0][actorId][0]}",
         "roleType" : "ORGANISATION",
         "roleName" : "specific-access-approver-legal-ops",
         "classification" : "PUBLIC",
@@ -116,7 +116,7 @@
       }, {
         "id" : "[[ANYTHING_PRESENT]]",
         "actorIdType" : "IDAM",
-        "actorId": "${[scenarioContext][parentContext][testData][request][body][userIds][0]}",
+        "actorId": "${[scenarioContext][testData][request][body][queryRequests][0][actorId][0]}",
         "roleType" : "ORGANISATION",
         "roleName" : "task-supervisor",
         "classification" : "PUBLIC",
@@ -132,7 +132,7 @@
       }, {
         "id" : "[[ANYTHING_PRESENT]]",
         "actorIdType" : "IDAM",
-        "actorId": "${[scenarioContext][parentContext][testData][request][body][userIds][0]}",
+        "actorId": "${[scenarioContext][testData][request][body][queryRequests][0][actorId][0]}",
         "roleType" : "ORGANISATION",
         "roleName" : "tribunal-caseworker",
         "classification" : "PUBLIC",

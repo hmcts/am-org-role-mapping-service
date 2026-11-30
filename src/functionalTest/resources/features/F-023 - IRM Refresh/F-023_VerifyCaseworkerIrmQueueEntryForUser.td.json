@@ -1,6 +1,6 @@
 {
   "_guid_": "F-023_VerifyCaseworkerIrmQueueEntryForUser",
-  "_extends_": "FetchIrmQueueEntry__PositiveResponse_Base",
+  "_extends_": "FetchIrmQueueEntry__NegativeResponse_Base",
   "specs": [
     "to verify user from IRM Queue"
   ],
