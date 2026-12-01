@@ -7,6 +7,7 @@ Feature: F-023 : IRM Refresh
   # Copy of Judicial Booking Refresh (F-004 > S-031)
   @S-023.01
   @FeatureToggle(EV:IRM_JUDICIAL_FTA_ENABLED=on)
+  @FeatureToggle(EV:BOOKING_FTA_ENABLED=on)
   Scenario: must successfully create irm queue entry based on judicial role assignments for a user having single judicial booking
     Given a user with [an active IDAM profile with full permissions],
     And a successful call [to delete existing role assignments corresponding to the test actorId] as in [S-023.01__DeleteDataForRoleAssignments],
