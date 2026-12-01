@@ -82,6 +82,26 @@
             "workTypes": "hearing_work,routine_work,decision_making_work,applications"
           },
           "authorisations" : "[[ANYTHING_PRESENT]]"
+        },
+        {
+          "id" : "[[ANYTHING_PRESENT]]",
+          "actorIdType": "IDAM",
+          "actorId": "${[scenarioContext][testData][request][body][queryRequests][0][actorId][0]}",
+          "roleType": "ORGANISATION",
+          "roleName": "hearing-viewer",
+          "classification": "PUBLIC",
+          "grantType": "STANDARD",
+          "roleCategory": "JUDICIAL",
+          "readOnly": false,
+          "beginTime" : "[[ANYTHING_PRESENT]]",
+          "endTime": "[[ANY_TIMESTAMP_NULLABLE]]",
+          "created" : "[[ANYTHING_PRESENT]]",
+          "attributes": {
+            "primaryLocation" : "[[ANYTHING_PRESENT]]",
+            "jurisdiction": "PCS",
+            "substantive": "N"
+          },
+          "authorisations" : "[[ANYTHING_PRESENT]]"
         }
       ]
     }
