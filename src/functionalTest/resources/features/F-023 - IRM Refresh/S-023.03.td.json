@@ -1,6 +1,6 @@
 {
   "_guid_": "S-023.03",
-  "title": "must successfully create org role mapping for Legal Caseworker and Senior Legal Caseworker",
+  "title": "must skip creating irm queue entry for staff/caseworker refreshed via Service Bus",
   "specs": [
     "an active IDAM profile with full permissions",
     "contains the actorId of the user just published who has Legal Caseworker role",

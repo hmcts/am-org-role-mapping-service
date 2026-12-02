@@ -1,6 +1,6 @@
 {
   "_guid_": "S-023.05",
-  "title": "must successfully refresh staff user org roles for a job",
+  "title": "must skip creating irm queue entry for staff/caseworker refreshed via a Refresh Job",
   "specs": [
     "an active IDAM profile with full permissions",
     "contains an existing job details"

@@ -21,9 +21,6 @@
     "pathVariables": {
       "process": "judicial-organisational-role-mapping",
       "reference":"${[scenarioContext][parentContext][testData][request][body][queryRequests][0][actorId][0]}"
-    },
-    "body": {
-      "userIds": "${[scenarioContext][parentContext][testData][request][body][queryRequests][0][actorId]}"
     }
   },
 

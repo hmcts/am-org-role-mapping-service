@@ -1,6 +1,6 @@
 {
   "_guid_": "S-023.02",
-  "title": "must successfully create judicial role mapping for Tribunal Member - Fee Paid appointment",
+  "title": "must successfully create irm queue entry for judicial user refreshed via Service Bus",
   "specs": [
     "an active IDAM profile with full permissions",
     "contains the actorIds of the user just published"

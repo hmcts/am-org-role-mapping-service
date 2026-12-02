@@ -7,6 +7,7 @@ Feature: F-023 : IRM Refresh
   # Copy of Judicial Booking Refresh (F-004 > S-031)
   @S-023.01
   @FeatureToggle(EV:IRM_JUDICIAL_FTA_ENABLED=on)
+  @FeatureToggle(EV:JUDICIAL_FTA_ENABLED=on)
   @FeatureToggle(EV:BOOKING_FTA_ENABLED=on)
   Scenario: must successfully create irm queue entry based on judicial role assignments for a user having single judicial booking
     Given a user with [an active IDAM profile with full permissions],
@@ -30,8 +31,9 @@ Feature: F-023 : IRM Refresh
   # Copy of Judicial ASB (F-011 > S-213)
   @S-023.02
   @FeatureToggle(EV:IRM_JUDICIAL_FTA_ENABLED=on)
+  @FeatureToggle(EV:JUDICIAL_FTA_ENABLED=on)
   @FeatureToggle(EV:AZURE_SERVICE_BUS_FTA_ENABLED=on) @FeatureToggle(DB:employment_wa_1_0=on)
-  Scenario: must successfully create judicial role mapping for Tribunal Member - Fee Paid appointment
+  Scenario: must successfully create irm queue entry for judicial user refreshed via Service Bus
     Given a user with [an active IDAM profile with full permissions],
     And a successful call [to delete existing role assignments corresponding to the test actorId] as in [F-023_DeleteDataForJudicialASBRoleAssignments],
     And a successful call [to delete user from IRM Queue] as in [S-023.02__DeleteIrmQueueEntryForUser],
@@ -49,8 +51,9 @@ Feature: F-023 : IRM Refresh
   # Copy of Caseworker ASB (F-011 > S-211)
   @S-023.03
   @FeatureToggle(EV:IRM_CASEWORKER_FTA_ENABLED=on)
+  @FeatureToggle(EV:CASEWORKER_FTA_ENABLED=on)
   @FeatureToggle(EV:AZURE_SERVICE_BUS_FTA_ENABLED=on) @FeatureToggle(DB:employment_wa_1_0=on)
-  Scenario: must successfully create org role mapping for Legal Caseworker and Senior Legal Caseworker
+  Scenario: must skip creating irm queue entry for staff/caseworker refreshed via Service Bus
     Given a user with [an active IDAM profile with full permissions],
     And a successful call [to delete existing role assignments corresponding to the test actorId] as in [F-023_DeleteDataForCaseworkerASBRoleAssignments],
     And a successful call [to delete user from IRM Queue] as in [S-023.03__DeleteIrmQueueEntryForUser],
@@ -69,8 +72,9 @@ Feature: F-023 : IRM Refresh
   # Copy of Judicial Refresh Job (F-002 > S-012)
   @S-023.04
   @FeatureToggle(EV:IRM_JUDICIAL_FTA_ENABLED=on)
+  @FeatureToggle(EV:JUDICIAL_FTA_ENABLED=on)
   @FeatureToggle(EV:REFRESH_FTA_ENABLED=on)
-  Scenario: must successfully refresh judicial user org roles for a job
+  Scenario: must successfully create irm queue entry for judicial user refreshed via a Refresh Job
     Given a user with [an active IDAM profile with full permissions],
     And a successful call [to insert new job in ORM DB to initiate Refresh process] as in [F-023_InsertJudicialJobForRefreshAPI],
     And a successful call [to delete user from IRM Queue] as in [S-023.04__DeleteIrmQueueEntryForUser],
@@ -91,8 +95,9 @@ Feature: F-023 : IRM Refresh
   # Copy of Judicial Refresh Job (F-002 > S-011)
   @S-023.05
   @FeatureToggle(EV:IRM_CASEWORKER_FTA_ENABLED=on)
+  @FeatureToggle(EV:CASEWORKER_FTA_ENABLED=on)
   @FeatureToggle(EV:REFRESH_FTA_ENABLED=on)
-  Scenario: must successfully refresh staff user org roles for a job
+  Scenario: must skip creating irm queue entry for staff/caseworker refreshed via a Refresh Job
     Given a user with [an active IDAM profile with full permissions],
     And a successful call [to insert new job in ORM DB to initiate Refresh process] as in [F-023_InsertCaseworkerJobForRefreshAPI],
     And a successful call [to delete user from IRM Queue] as in [S-023.05__DeleteIrmQueueEntryForUser],
