@@ -111,6 +111,13 @@ idam:
   s2s-authorised:
     services: ${AM_ORG_ROLE_MAPPING_S2S_AUTHORISED_SERVICES:am_role_assignment_service,am_org_role_mapping_service,am_role_assignment_refresh_batch,xui_webapp}
   api.url: ${IDAM_USER_URL:http://localhost:5000}
+  legacy:
+    password-grant:
+      registration-reference: am_org_role_mapping_service
+      endpoint-regex: /am/bookings/.*
+      service-account:
+        email-address: ${ORG_ROLE_MAPPING_IDAM_ADMIN_USERID:}
+        password: ${ORG_ROLE_MAPPING_IDAM_ADMIN_PASSWORD:}
   client:
     id: ${ORM_IDAM_CLIENT_ID:am_docker}
     secret: ${ORG_ROLE_MAPPING_IDAM_CLIENT_SECRET:}
