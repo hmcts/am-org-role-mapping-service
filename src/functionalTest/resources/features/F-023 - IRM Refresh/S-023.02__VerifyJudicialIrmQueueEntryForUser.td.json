@@ -15,7 +15,7 @@
       "userType" : "JUDICIAL",
       "data" : {
         "email_id" : "[[ANYTHING_PRESENT]]",
-        "active_flag" : "true",
+        "active_flag" : "[[ANYTHING_PRESENT]]",
         "deleted_flag" : "N",
         "roles" : [
           {
@@ -26,7 +26,7 @@
         } ]
       },
       "lastUpdated" : "[[ANYTHING_PRESENT]]",
-      "active" : true,
+      "active" : "[[ANYTHING_PRESENT]]",
       "retry" : 0,
       "retryAfter" : "[[ANYTHING_PRESENT]]"
     }

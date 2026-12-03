@@ -1,6 +1,6 @@
 {
   "_guid_": "S-023.04",
-  "title": "must successfully refresh judicial user org roles for a job",
+  "title": "must successfully create irm queue entry for judicial user refreshed via a Refresh Job",
   "specs": [
     "an active IDAM profile with full permissions",
     "contains an existing job details"
