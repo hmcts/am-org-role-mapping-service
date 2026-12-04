@@ -19,7 +19,6 @@ public class BaseSecurityIntegrationTest extends BaseAuthorisedTestIntegration {
 
         return getRequestSpecification(
             SERVICE_NAME,
-                ACTOR_ID1,
                 getJwtHeaders(issuer, expired));
     }
 

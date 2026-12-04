@@ -24,7 +24,6 @@ import uk.gov.hmcts.reform.orgrolemapping.domain.model.OrganisationProfile;
 import uk.gov.hmcts.reform.orgrolemapping.domain.model.RestructuredAccessTypes;
 import uk.gov.hmcts.reform.orgrolemapping.helper.JsonHelper;
 import uk.gov.hmcts.reform.orgrolemapping.monitoring.models.EndStatus;
-import uk.gov.hmcts.reform.orgrolemapping.oidc.IdamRepository;
 import uk.gov.hmcts.reform.orgrolemapping.util.SecurityUtils;
 
 import java.util.HashMap;
@@ -39,7 +38,6 @@ import static com.github.tomakehurst.wiremock.client.WireMock.equalToJson;
 import static com.github.tomakehurst.wiremock.client.WireMock.get;
 import static com.github.tomakehurst.wiremock.client.WireMock.post;
 import static com.github.tomakehurst.wiremock.client.WireMock.urlPathMatching;
-import static org.mockito.Mockito.doReturn;
 import static org.springframework.http.HttpHeaders.CONTENT_TYPE;
 import static org.springframework.http.MediaType.APPLICATION_JSON_VALUE;
 import static uk.gov.hmcts.reform.orgrolemapping.apihelper.Constants.AUTHORIZATION;
@@ -107,17 +105,11 @@ abstract class BaseSchedulerTestIntegration extends BaseTestIntegration {
     @MockBean
     private AuthTokenGenerator authTokenGenerator;
 
-    @MockBean
-    private IdamRepository idamRepository;
-
     @BeforeEach
     public void setUp() throws Exception {
 
         // NB: THis is a test for a scheduled job so there will be no SecurityContext loaded from a request
         SecurityContextHolder.clearContext();
-
-        doReturn(DUMMY_AUTH_TOKEN).when(idamRepository).getUserToken();
-        doReturn(DUMMY_S2S_TOKEN).when(authTokenGenerator).generate();
 
         wiremockFixtures.resetRequests();
     }

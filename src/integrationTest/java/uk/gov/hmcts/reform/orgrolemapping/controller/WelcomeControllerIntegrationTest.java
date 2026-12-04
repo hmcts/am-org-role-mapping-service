@@ -22,12 +22,10 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.context.TestPropertySource;
-import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
-import uk.gov.hmcts.reform.idam.client.models.UserInfo;
 import uk.gov.hmcts.reform.orgrolemapping.controller.utils.MockUtils;
 import uk.gov.hmcts.reform.orgrolemapping.controller.utils.WiremockFixtures;
 import uk.gov.hmcts.reform.orgrolemapping.domain.model.JRDUserRequest;
@@ -40,7 +38,6 @@ import uk.gov.hmcts.reform.orgrolemapping.feignclients.JBSFeignClient;
 import uk.gov.hmcts.reform.orgrolemapping.feignclients.JRDFeignClient;
 import uk.gov.hmcts.reform.orgrolemapping.feignclients.configuration.FeignClientInterceptor;
 import uk.gov.hmcts.reform.orgrolemapping.helper.IntTestDataBuilder;
-import uk.gov.hmcts.reform.orgrolemapping.oidc.JwtGrantedAuthoritiesConverter;
 import uk.gov.hmcts.reform.orgrolemapping.servicebus.CRDTopicConsumerNew;
 import uk.gov.hmcts.reform.orgrolemapping.servicebus.JRDTopicConsumerNew;
 import uk.gov.hmcts.reform.orgrolemapping.util.SecurityUtils;
@@ -119,9 +116,6 @@ public class WelcomeControllerIntegrationTest extends BaseTestIntegration {
     private JRDTopicConsumerNew jrdTopicConsumerNew;
 
     @Inject
-    private JwtGrantedAuthoritiesConverter jwtGrantedAuthoritiesConverter;
-
-    @Inject
     private WebApplicationContext wac;
 
     @ClassRule
@@ -154,15 +148,6 @@ public class WelcomeControllerIntegrationTest extends BaseTestIntegration {
 
         doReturn(authentication).when(securityContext).getAuthentication();
         SecurityContextHolder.setContext(securityContext);
-        UserInfo userInfo = UserInfo.builder()
-                .uid("6b36bfc6-bb21-11ea-b3de-0242ac130006")
-                .sub("emailId@a.com")
-                .build();
-        ReflectionTestUtils.setField(
-                jwtGrantedAuthoritiesConverter,
-                "userInfo", userInfo
-
-        );
         MockUtils.setSecurityAuthorities(authentication, MockUtils.ROLE_CASEWORKER);
         userRequest = UserRequest.builder().userIds(List.of("4dc7dd3c-3fb5-4611-bbde-5101a97681e2"))
                 .build();
@@ -764,7 +749,7 @@ public class WelcomeControllerIntegrationTest extends BaseTestIntegration {
     private void assertFeignCalls(UserType userType, int rasCount) {
         int crdCount = userType == UserType.CASEWORKER ? 1 : 0;
         int jrdCount = userType == UserType.JUDICIAL ? 1 : 0;
-        int jbsCount = userType == UserType.JUDICIAL ? 1 : 0;;
+        int jbsCount = userType == UserType.JUDICIAL ? 1 : 0;
 
         // CASEWORKER
         Mockito.verify(crdFeignClient, Mockito.times(crdCount)).getCaseworkerDetailsById(any());

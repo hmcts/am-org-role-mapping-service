@@ -10,7 +10,6 @@ import org.junit.jupiter.api.extension.ParameterContext;
 import org.junit.jupiter.params.aggregator.ArgumentsAccessor;
 import org.junit.jupiter.params.aggregator.ArgumentsAggregationException;
 import org.junit.jupiter.params.aggregator.ArgumentsAggregator;
-import uk.gov.hmcts.reform.idam.client.models.UserInfo;
 import uk.gov.hmcts.reform.orgrolemapping.data.AccessTypesEntity;
 import uk.gov.hmcts.reform.orgrolemapping.data.RefreshJobEntity;
 import uk.gov.hmcts.reform.orgrolemapping.data.UserRefreshQueueEntity;
@@ -136,12 +135,6 @@ public class TestDataBuilder {
     private static final String ROLE_NAME_SJ = "salaried-judge";
 
     private TestDataBuilder() {
-    }
-
-    public static UserInfo buildUserInfo(String uuid) {
-        List<String> list = new ArrayList<>();
-        return UserInfo.builder().sub("sub").uid(uuid)
-                .name("James").givenName("007").familyName("Bond").roles(list).build();
     }
 
     public static UserRequest buildUserRequest() {

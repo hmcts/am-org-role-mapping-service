@@ -16,9 +16,6 @@ import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 import uk.gov.hmcts.reform.authorisation.generators.AuthTokenGenerator;
-import uk.gov.hmcts.reform.orgrolemapping.helper.TestDataBuilder;
-import uk.gov.hmcts.reform.orgrolemapping.oidc.IdamRepository;
-import uk.gov.hmcts.reform.orgrolemapping.oidc.JwtGrantedAuthoritiesConverter;
 
 import java.time.Instant;
 import java.util.ArrayList;
@@ -40,22 +37,14 @@ class SecurityUtilsTest {
     private final AuthTokenGenerator authTokenGenerator = mock(AuthTokenGenerator.class);
 
     @Mock
-    private final JwtGrantedAuthoritiesConverter jwtGrantedAuthoritiesConverter =
-            mock(JwtGrantedAuthoritiesConverter.class);
-
-    @Mock
     Authentication authentication = Mockito.mock(Authentication.class);
 
     @Mock
     SecurityContext securityContext = mock(SecurityContext.class);
-    @Mock
-    IdamRepository idamRepository = mock(IdamRepository.class);
 
     @InjectMocks
     private final SecurityUtils securityUtils = new SecurityUtils(
-            authTokenGenerator,
-            jwtGrantedAuthoritiesConverter,
-            idamRepository
+            authTokenGenerator
     );
 
     private final String serviceAuthorization = "Bearer eyJhbGciOiJIUzUxMiJ9"
@@ -64,9 +53,6 @@ class SecurityUtilsTest {
     private final String serviceAuthorizationNoBearer = "eyJhbGciOiJIUzUxMiJ9"
             + ".eyJzdWIiOiJjY2RfZ3ciLCJleHAiOjE1OTQ2ODQ5MTF9"
             + ".LH3aiNniHNMlTwuSdzgRic9sD_4inQv5oUqJ0kkRKVasS4RfhIz2tRdttf-sSMkUga1p1teOt2iCq4BQBDS7KA";
-    private static final String USER_ID = "21334a2b-79ce-44eb-9168-2d49a744be9c";
-
-
 
     private void mockSecurityContextData() {
         List<String> collection = new ArrayList<>();
@@ -76,8 +62,6 @@ class SecurityUtilsTest {
         Mockito.when(securityContext.getAuthentication()).thenReturn(authentication);
         SecurityContextHolder.setContext(securityContext);
         when(securityContext.getAuthentication().getPrincipal()).thenReturn(jwt);
-        when(jwtGrantedAuthoritiesConverter.getUserInfo())
-               .thenReturn(TestDataBuilder.buildUserInfo(USER_ID));
         when(authTokenGenerator.generate()).thenReturn(serviceAuthorization);
     }
 
@@ -85,16 +69,6 @@ class SecurityUtilsTest {
     public void setUp() {
         mockSecurityContextData();
         MockitoAnnotations.openMocks(this);
-    }
-
-    @Test
-    void getUserId() {
-        assertEquals(USER_ID, securityUtils.getUserId());
-    }
-
-    @Test
-    void getUserRoles() {
-        assertNotNull(securityUtils.getUserRoles());
     }
 
     @Test
@@ -112,7 +86,6 @@ class SecurityUtilsTest {
     @Test
     void getUserTokenNoContext() {
         when(securityContext.getAuthentication()).thenReturn(null);
-        when(idamRepository.getUserToken()).thenReturn(serviceAuthorization);
         String result = securityUtils.getUserToken();
         assertNotNull(result);
         assertTrue(result.contains("eyJhbG"));
@@ -126,21 +99,10 @@ class SecurityUtilsTest {
     }
 
     @Test
-    void getAuthorizationHeaders() {
-        HttpHeaders result = securityUtils.authorizationHeaders();
-        assertEquals(serviceAuthorization, Objects.requireNonNull(result.get(SERVICE_AUTHORIZATION)).get(0));
-        assertEquals(USER_ID, Objects.requireNonNull(result.get("user-id")).get(0));
-        assertEquals("", Objects.requireNonNull(Objects.requireNonNull(result.get("user-roles")).get(0)));
-        assertEquals(serviceAuthorization,
-                Objects.requireNonNull(Objects.requireNonNull(result.get("Authorization")).get(0)));
-    }
-
-    @Test
     void getAuthorizationHeaders_NoContext() {
         when(securityContext.getAuthentication()).thenReturn(null);
         HttpHeaders result = securityUtils.authorizationHeaders();
         assertEquals(serviceAuthorization, Objects.requireNonNull(result.get(SERVICE_AUTHORIZATION)).get(0));
-        assertEquals(USER_ID, Objects.requireNonNull(result.get("user-id")).get(0));
         assertEquals("", Objects.requireNonNull(Objects.requireNonNull(result.get("user-roles")).get(0)));
 
     }

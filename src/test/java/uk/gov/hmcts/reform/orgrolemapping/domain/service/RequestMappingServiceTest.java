@@ -26,7 +26,6 @@ import uk.gov.hmcts.reform.orgrolemapping.domain.model.enums.Status;
 import uk.gov.hmcts.reform.orgrolemapping.domain.model.enums.UserType;
 import uk.gov.hmcts.reform.orgrolemapping.helper.AssignmentRequestBuilder;
 import uk.gov.hmcts.reform.orgrolemapping.helper.TestDataBuilder;
-import uk.gov.hmcts.reform.orgrolemapping.util.SecurityUtils;
 
 import java.util.Collections;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -48,9 +47,6 @@ class RequestMappingServiceTest {
     private RoleAssignmentService roleAssignmentService;
 
     @Mock
-    private SecurityUtils securityUtils;
-
-    @Mock
     PersistenceService persistenceService;
 
     @Mock
@@ -68,10 +64,10 @@ class RequestMappingServiceTest {
         StatelessKieSession kieSession = kieContainer.newStatelessKieSession("org-role-mapping-validation-session");
 
         sutCaseworker = new RequestMappingService<>(
-            persistenceService, environmentConfiguration, roleAssignmentService, kieSession, securityUtils
+            persistenceService, environmentConfiguration, roleAssignmentService, kieSession
         );
         sutJudicial = new RequestMappingService<>(
-            persistenceService, environmentConfiguration, roleAssignmentService, kieSession, securityUtils
+            persistenceService, environmentConfiguration, roleAssignmentService, kieSession
         );
 
         setUpEnvironmentConfig(TEST_ENVIRONMENT);

@@ -5,7 +5,6 @@ import org.apache.commons.lang3.StringUtils;
 import org.junit.jupiter.api.BeforeEach;
 import org.mockito.Mock;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -23,7 +22,6 @@ import uk.gov.hmcts.reform.orgrolemapping.domain.model.UserRequest;
 import uk.gov.hmcts.reform.orgrolemapping.domain.model.enums.FeatureFlagEnum;
 import uk.gov.hmcts.reform.orgrolemapping.domain.model.enums.UserType;
 import uk.gov.hmcts.reform.orgrolemapping.util.JacksonUtils;
-import uk.gov.hmcts.reform.orgrolemapping.util.SecurityUtils;
 
 import javax.inject.Inject;
 import java.io.IOException;
@@ -78,9 +76,6 @@ public class BaseDroolTestIntegration extends BaseTestIntegration {
     @Inject
     private WebApplicationContext wac;
 
-    @MockBean
-    private SecurityUtils securityUtils;
-
     @Mock
     private Authentication authentication;
 
@@ -97,7 +92,6 @@ public class BaseDroolTestIntegration extends BaseTestIntegration {
         MockUtils.setSecurityAuthorities(authentication, MockUtils.ROLE_CASEWORKER);
 
         wiremockFixtures.resetRequests();
-        wiremockFixtures.stubIdamSystemUser();
     }
 
     protected String readJsonArrayFromFile(String fileName, List<TestScenario> testScenarios, String outputFileName) {

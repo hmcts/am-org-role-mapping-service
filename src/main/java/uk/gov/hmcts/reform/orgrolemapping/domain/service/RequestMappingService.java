@@ -27,7 +27,6 @@ import uk.gov.hmcts.reform.orgrolemapping.domain.model.enums.FeatureFlagEnum;
 import uk.gov.hmcts.reform.orgrolemapping.domain.model.enums.RequestType;
 import uk.gov.hmcts.reform.orgrolemapping.domain.model.enums.UserType;
 import uk.gov.hmcts.reform.orgrolemapping.util.JacksonUtils;
-import uk.gov.hmcts.reform.orgrolemapping.util.SecurityUtils;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -59,19 +58,16 @@ public class RequestMappingService<T> {
     private final EnvironmentConfiguration environmentConfiguration;
     private final RoleAssignmentService roleAssignmentService;
     private final StatelessKieSession kieSession;
-    private final SecurityUtils securityUtils;
 
     @Autowired
     public RequestMappingService(PersistenceService persistenceService,
                                  EnvironmentConfiguration environmentConfiguration,
                                  RoleAssignmentService roleAssignmentService,
-                                 StatelessKieSession kieSession,
-                                 SecurityUtils securityUtils) {
+                                 StatelessKieSession kieSession) {
         this.persistenceService = persistenceService;
         this.environmentConfiguration = environmentConfiguration;
         this.roleAssignmentService = roleAssignmentService;
         this.kieSession = kieSession;
-        this.securityUtils = securityUtils;
     }
 
     public ResponseEntity<Object> createCaseworkerAssignments(Map<String, Set<T>> usersAccessProfiles) {
@@ -299,7 +295,6 @@ public class RequestMappingService<T> {
                                         .replaceExisting(true)
                                         .process(process)
                                         .reference(reference)
-                                        .assignerId(securityUtils.getUserId())
                                         .clientId(AM_ORG_ROLE_MAPPING_SERVICE)
                                         .correlationId(UUID.randomUUID().toString())
                                         .build())

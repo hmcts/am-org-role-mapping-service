@@ -30,17 +30,16 @@ public abstract class BaseAuthorisedTestIntegration extends BaseTestIntegration 
     private int serverPort;
 
     protected RequestSpecification getRequestSpecification(String serviceName,
-                                                           String actorId,
                                                            HttpHeaders httpHeaders)
             throws JsonProcessingException, InterruptedException {
-        resetWiremockServer(serviceName, actorId);
+        resetWiremockServer(serviceName);
         return SerenityRest.given()
                 .baseUri(BASEURL)
                 .port(serverPort)
                 .headers(httpHeaders);
     }
 
-    public static void resetWiremockServer(String serviceName, String actorId)
+    public static void resetWiremockServer(String serviceName)
             throws JsonProcessingException, InterruptedException {
 
         // Clear the stubs and requests
@@ -51,7 +50,6 @@ public abstract class BaseAuthorisedTestIntegration extends BaseTestIntegration 
         // Recreate the stubs
         wireMockStubs.stubIdamConfig();
         wireMockStubs.stubAuthorisationDetails(serviceName);
-        wireMockStubs.stubAuthorisationUserInfo(actorId);
 
         Thread.sleep(WAIT_TIME_MS);
     }
