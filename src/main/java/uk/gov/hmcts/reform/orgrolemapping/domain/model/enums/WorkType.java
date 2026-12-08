@@ -4,6 +4,7 @@ public enum WorkType {
     ACCESS_REQUESTS("access_requests"),
     AMENDMENTS("amendments"),
     APPLICATIONS("applications"),
+    APPEALS("appeals"),
     BAIL_WORK("bail_work"),
     DECISION_MAKING_WORK("decision_making_work"),
     ERROR_MANAGEMENT("error_management"),
