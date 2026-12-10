@@ -9,6 +9,8 @@ import uk.gov.hmcts.reform.orgrolemapping.domain.model.UserAccessProfile;
 import uk.gov.hmcts.reform.orgrolemapping.domain.model.constants.JudicialAccessProfile.AppointmentType;
 
 import jakarta.inject.Singleton;
+import uk.gov.hmcts.reform.orgrolemapping.domain.model.enums.Jurisdiction;
+
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
@@ -56,6 +58,7 @@ public final class UtilityFunctions {
             case "ABA3" -> result = "PUBLICLAW";
             case "BHA1" -> result = "EMPLOYMENT";
             case "BFA1" -> result = "IA";
+            case "AAA3" -> result = Jurisdiction.POSSESSIONS.getName();
             default -> result = null;
         }
         return result;

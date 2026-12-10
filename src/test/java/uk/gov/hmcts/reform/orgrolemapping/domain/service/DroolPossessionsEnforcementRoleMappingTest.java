@@ -4,6 +4,8 @@ import com.fasterxml.jackson.databind.JsonNode;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.mockito.junit.jupiter.MockitoExtension;
 import uk.gov.hmcts.reform.orgrolemapping.domain.model.CaseWorkerAccessProfile;
 import uk.gov.hmcts.reform.orgrolemapping.domain.model.FeatureFlag;
@@ -29,6 +31,7 @@ import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.containsInAnyOrder;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static uk.gov.hmcts.reform.orgrolemapping.domain.service.DroolPossessionsHearingJudicialRoleMappingTest.HEARING_VIEWER_ATTRIBUTES;
 import static uk.gov.hmcts.reform.orgrolemapping.helper.UserAccessProfileBuilder.PRIMARY_LOCATION_ID;
 
 @Slf4j
@@ -396,6 +399,25 @@ class DroolPossessionsEnforcementRoleMappingTest extends DroolBase {
         List<RoleAssignment> roleAssignments = calculateRoleAssignments(cap, FeatureFlagEnum.POSSESSIONS_WA_1_0, true);
 
         assertTrue(roleAssignments.isEmpty());
+    }
+
+    @ParameterizedTest
+    @EnumSource(value = JobTitle.class, names = {"BAILIFF", "BAILIFF_MANAGER"})
+    void assignsHearingRoles(JobTitle jobTitle) {
+        CaseWorkerAccessProfile cap = createCaseWorkerAccessProfile(
+                jobTitle, true, true, false);
+
+        List<RoleAssignment> roleAssignments = calculateRoleAssignments(cap, FeatureFlagEnum.POSSESSIONS_WA_1_2, true);
+
+        assertEquals(1, roleAssignments.size());
+        assertThat(roleAssignments, containsInAnyOrder(
+                createRoleAssignment(
+                        cap.getId(),
+                        RoleName.HEARING_VIEWER,
+                        GrantType.STANDARD,
+                        Classification.PUBLIC,
+                        false,
+                        HEARING_VIEWER_ATTRIBUTES)));
     }
 
     private CaseWorkerAccessProfile createCaseWorkerAccessProfile(

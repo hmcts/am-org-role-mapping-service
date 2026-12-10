@@ -6,6 +6,7 @@ import org.junit.jupiter.params.provider.CsvSource;
 import uk.gov.hmcts.reform.orgrolemapping.domain.model.AppointmentV2;
 import uk.gov.hmcts.reform.orgrolemapping.domain.model.UserAccessProfile;
 import uk.gov.hmcts.reform.orgrolemapping.domain.model.constants.JudicialAccessProfile;
+import uk.gov.hmcts.reform.orgrolemapping.domain.model.enums.Jurisdiction;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -98,6 +99,11 @@ class UtilityFunctionsTest {
     @Test
     void shouldReturnCorrectJurisdictionFromServiceCodeBFA1() {
         assertEquals("IA", UtilityFunctions.getJurisdictionFromServiceCode("BFA1"));
+    }
+
+    @Test
+    void shouldReturnCorrectJurisdictionFromServiceCodeAAA3() {
+        assertEquals(Jurisdiction.POSSESSIONS.getName(), UtilityFunctions.getJurisdictionFromServiceCode("AAA3"));
     }
 
     @Test
