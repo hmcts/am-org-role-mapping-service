@@ -101,6 +101,7 @@ spring:
               - openid
               - profile
               - roles
+              - authorities
           oidc:
             client-id: microservicekey-am-role-assignment-service
             client-secret: ${AM_ROLE_ASSIGNMENT_SERVICE_SECRET:}
