@@ -124,7 +124,7 @@ idam:
   oidc:
     client-credentials:
       registration-reference: idam_orm
-      endpoint-regex: /am/bookings/.*
+      endpoint-regex: /.*
   client:
     id: ${ORM_IDAM_CLIENT_ID:am_docker}
     secret: ${ORG_ROLE_MAPPING_IDAM_CLIENT_SECRET:}
