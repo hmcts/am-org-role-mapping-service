@@ -12,7 +12,6 @@ import org.springframework.retry.annotation.Retryable;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestTemplate;
 import uk.gov.hmcts.reform.idam.client.IdamApi;
-import uk.gov.hmcts.reform.idam.client.OAuth2Configuration;
 import uk.gov.hmcts.reform.idam.client.models.TokenRequest;
 import uk.gov.hmcts.reform.idam.client.models.TokenResponse;
 import uk.gov.hmcts.reform.idam.client.models.UserDetails;
@@ -27,7 +26,6 @@ public class IdamRepository {
 
     private IdamApi idamApi;
     private OIdcAdminConfiguration oidcAdminConfiguration;
-    private OAuth2Configuration oauth2Configuration;
 
     @Value("${spring.cache.type}")
     protected String cacheType;
@@ -37,11 +35,9 @@ public class IdamRepository {
     @Autowired
     public IdamRepository(IdamApi idamApi,
                           OIdcAdminConfiguration oidcAdminConfiguration,
-                          OAuth2Configuration oauth2Configuration,
                           RestTemplate restTemplate, CacheManager cacheManager) {
         this.idamApi = idamApi;
         this.oidcAdminConfiguration = oidcAdminConfiguration;
-        this.oauth2Configuration = oauth2Configuration;
         this.cacheManager = cacheManager;
     }
 
@@ -64,12 +60,12 @@ public class IdamRepository {
     @Cacheable(value = "token")
     public String getUserToken() {
         TokenRequest tokenRequest = new TokenRequest(
-                oauth2Configuration.getClientId(),
-                oauth2Configuration.getClientSecret(),
+                oidcAdminConfiguration.getClientId(),
+                oidcAdminConfiguration.getClientSecret(),
                 "password",
                 "",
                 oidcAdminConfiguration.getUserId(),
-                oidcAdminConfiguration.getSecret(),
+                oidcAdminConfiguration.getPassword(),
                 oidcAdminConfiguration.getScope(),
                 "4",
                 ""
@@ -88,12 +84,12 @@ public class IdamRepository {
             log.debug("Generating system user Token, current size of cache: {}", nativeCache.estimatedSize());
         }
         var tokenRequest = new TokenRequest(
-                oauth2Configuration.getClientId(),
-                oauth2Configuration.getClientSecret(),
+                oidcAdminConfiguration.getClientId(),
+                oidcAdminConfiguration.getClientSecret(),
                 "password",
                 "",
                 userId,
-                oidcAdminConfiguration.getSecret(),
+                oidcAdminConfiguration.getPassword(),
                 oidcAdminConfiguration.getScope(),
                 "4",
                 ""

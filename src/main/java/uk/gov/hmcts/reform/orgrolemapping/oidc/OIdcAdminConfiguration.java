@@ -10,17 +10,23 @@ import org.springframework.stereotype.Component;
 public class OIdcAdminConfiguration {
 
     private String userId;
-    private String secret;
+    private String password;
+    private String clientId;
+    private String clientSecret;
     private String scope;
 
     @Autowired
     public OIdcAdminConfiguration(
+            @Value("${spring.security.oauth2.client.registration.idam_orm.client-id:}") String clientId,
+            @Value("${spring.security.oauth2.client.registration.idam_orm.client-secret:}") String clientSecret,
             @Value("${idam.client.admin.userId:}") String userId,
-            @Value("${idam.client.admin.secret:}") String secret,
-            @Value("${idam.client.admin.scope:}") String scope
+            @Value("${idam.client.admin.secret:}") String password,
+            @Value("${spring.security.oauth2.client.registration.idam_orm.scope:}") String scope
     ) {
+        this.clientId = clientId;
         this.userId = userId;
-        this.secret = secret;
+        this.password = password;
+        this.clientSecret = clientSecret;
         this.scope = scope;
     }
 

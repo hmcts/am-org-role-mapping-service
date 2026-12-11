@@ -12,7 +12,6 @@ import org.springframework.cache.caffeine.CaffeineCache;
 import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.web.client.RestTemplate;
 import uk.gov.hmcts.reform.idam.client.IdamApi;
-import uk.gov.hmcts.reform.idam.client.OAuth2Configuration;
 import uk.gov.hmcts.reform.idam.client.models.TokenResponse;
 import uk.gov.hmcts.reform.idam.client.models.UserDetails;
 import uk.gov.hmcts.reform.idam.client.models.UserInfo;
@@ -37,9 +36,6 @@ class IdamRepositoryTest {
     private OIdcAdminConfiguration oidcAdminConfiguration = mock(OIdcAdminConfiguration.class);
 
     @Mock
-    private OAuth2Configuration oauth2Configuration = mock(OAuth2Configuration.class);
-
-    @Mock
     private CacheManager cacheManager = mock(CacheManager.class);
 
     private RestTemplate restTemplate = Mockito.mock(RestTemplate.class);
@@ -52,7 +48,7 @@ class IdamRepositoryTest {
     void setUp() {
         MockitoAnnotations.openMocks(this);
         idamRepository = new IdamRepository(idamApi, oidcAdminConfiguration,
-                oauth2Configuration, restTemplate, cacheManager
+                restTemplate, cacheManager
         );
         ReflectionTestUtils.setField(
                 idamRepository,
@@ -97,10 +93,10 @@ class IdamRepositoryTest {
     @Test
     void getUserToken() {
 
-        when(oauth2Configuration.getClientId()).thenReturn("clientId");
-        when(oauth2Configuration.getClientSecret()).thenReturn("secret");
+        when(oidcAdminConfiguration.getClientId()).thenReturn("clientId");
+        when(oidcAdminConfiguration.getClientSecret()).thenReturn("secret");
         when(oidcAdminConfiguration.getUserId()).thenReturn("userid");
-        when(oidcAdminConfiguration.getSecret()).thenReturn("password");
+        when(oidcAdminConfiguration.getPassword()).thenReturn("password");
         when(oidcAdminConfiguration.getScope()).thenReturn("scope");
         TokenResponse tokenResponse = new
                 TokenResponse("a", "1", "1", "a", "v", "v");
@@ -123,9 +119,9 @@ class IdamRepositoryTest {
         when(caffeineCacheMock.getNativeCache()).thenReturn(cache);
         when(cache.estimatedSize()).thenReturn(1L);
 
-        when(oauth2Configuration.getClientId()).thenReturn("clientId");
-        when(oauth2Configuration.getClientSecret()).thenReturn("secret");
-        when(oidcAdminConfiguration.getSecret()).thenReturn("password");
+        when(oidcAdminConfiguration.getClientId()).thenReturn("clientId");
+        when(oidcAdminConfiguration.getClientSecret()).thenReturn("secret");
+        when(oidcAdminConfiguration.getPassword()).thenReturn("password");
         when(oidcAdminConfiguration.getScope()).thenReturn("scope");
         TokenResponse tokenResponse = new
                 TokenResponse("a", "1", "1", "a", "v", "v");
@@ -147,9 +143,9 @@ class IdamRepositoryTest {
 
         );
 
-        when(oauth2Configuration.getClientId()).thenReturn("clientId");
-        when(oauth2Configuration.getClientSecret()).thenReturn("secret");
-        when(oidcAdminConfiguration.getSecret()).thenReturn("password");
+        when(oidcAdminConfiguration.getClientId()).thenReturn("clientId");
+        when(oidcAdminConfiguration.getClientSecret()).thenReturn("secret");
+        when(oidcAdminConfiguration.getPassword()).thenReturn("password");
         when(oidcAdminConfiguration.getScope()).thenReturn("scope");
         TokenResponse tokenResponse = new
                 TokenResponse("a", "1", "1", "a", "v", "v");
@@ -177,9 +173,9 @@ class IdamRepositoryTest {
                 "cacheType", null
         );
 
-        when(oauth2Configuration.getClientId()).thenReturn("clientId");
-        when(oauth2Configuration.getClientSecret()).thenReturn("secret");
-        when(oidcAdminConfiguration.getSecret()).thenReturn("password");
+        when(oidcAdminConfiguration.getClientId()).thenReturn("clientId");
+        when(oidcAdminConfiguration.getClientSecret()).thenReturn("secret");
+        when(oidcAdminConfiguration.getPassword()).thenReturn("password");
         when(oidcAdminConfiguration.getScope()).thenReturn("scope");
         TokenResponse tokenResponse = new
                 TokenResponse("a", "1", "1", "a", "v", "v");
