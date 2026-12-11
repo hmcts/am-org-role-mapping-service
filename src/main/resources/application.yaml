@@ -124,7 +124,7 @@ idam:
   legacy:
     password-grant:
       registration-reference: am_org_role_mapping_service
-      endpoint-regex: /am/bookings/.*
+      endpoint-regex: /.*
       service-account:
         email-address: ${ORG_ROLE_MAPPING_IDAM_ADMIN_USERID:}
         password: ${ORG_ROLE_MAPPING_IDAM_ADMIN_PASSWORD:}
