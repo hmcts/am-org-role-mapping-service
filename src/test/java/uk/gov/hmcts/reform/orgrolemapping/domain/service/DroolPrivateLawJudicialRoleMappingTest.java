@@ -419,7 +419,11 @@ class DroolPrivateLawJudicialRoleMappingTest extends DroolBase {
 
         // assertions
         List<String> actualRoleNames = roleAssignments.stream().map(RoleAssignment::getRoleName).toList();
-        assertTrue(actualRoleNames.containsAll(expectedRoleNames));
+        assertTrue(actualRoleNames.containsAll(expectedRoleNames),
+            () -> "appointment=" + appointment
+                + ", addBooking=" + addBooking
+                + ", expected=" + expectedRoleNames
+                + ", actual=" + actualRoleNames);
         assertEquals(expectedRoleNames.size(), roleAssignments.size());
 
         roleAssignments.forEach(r -> {

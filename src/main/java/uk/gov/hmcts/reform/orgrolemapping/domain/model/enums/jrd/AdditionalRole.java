@@ -6,6 +6,7 @@ public enum AdditionalRole implements AdditionalRoleEnum {
 
     // NB: for codes see:
     // https://tools.hmcts.net/confluence/display/DTSAM/Judicial+Reconciliation#JudicialReconciliation-AdditionalRoleCodes
+    // https://hmcts.atlassian.net/wiki/spaces/DTSAM/pages/273572017/Judicial+Reconciliation#Additional-Role-Codes
 
     ACTING_REGIONAL_EMPLOYMENT_JUDGE("Acting Regional Employment Judge", List.of("90004")),
     ACTING_RESIDENT_JUDGE("Acting Resident Judge", List.of("90153")),

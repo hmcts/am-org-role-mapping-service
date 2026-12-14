@@ -80,7 +80,23 @@ public final class JudicialOfficeHolder {
             // tribunal member (group)
             public static final String TRIBUNAL_JUDGE_FEE_PAID
                 = "PRIVATELAW Tribunal Judge – Fee Paid";
-
+            //TODO NBP PRL or PRIVATELAW
+            public static final String DISTRICT_JUDGE_SALARIED
+                = "PRL District Judge - Salaried";
+            public static final String CIRCUIT_JUDGE_SALARIED
+                = "PRL Circuit Judge - Salaried";
+            public static final String DISTRICT_JUDGE_FEE_PAID
+                = "PRL District Judge - Fee paid";
+            public static final String CIRCUIT_JUDGE_FEE_PAID
+                = "PRL Circuit Judge - Fee Paid";
+            public static final String SENIOR_JUDGE_SALARIED
+                = "PRL SENIOR Judge - Salaried";
+            public static final String FL401_JUDGE_FEE_PAID
+                = "PRL FL401 Judge - Fee Paid";
+            public static final String FL401_JUDGE_SALARIED
+                = "PRL FL401 Judge - Salaried";
+            public static final String MAGISTRATE_VOLUNTARY
+                = "PRL Magistrate-Voluntary ";
         }
     }
 
