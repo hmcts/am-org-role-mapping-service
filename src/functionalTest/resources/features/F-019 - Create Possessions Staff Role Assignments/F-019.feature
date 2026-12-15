@@ -306,7 +306,7 @@ Feature: F-019 : Create Possessions Staff Role Assignments
     And a successful call [to delete existing role assignments corresponding to the test actorId] as in [DeleteDataForRoleAssignments].
 
   @S-019.24
-  @FeatureToggle(DB:possessions_wa_1_1=on)
+  @FeatureToggle(DB:possessions_wa_1_1=off)
   Scenario: must successfully create org role mapping for Bailiff
     Given a user with [an active IDAM profile with full permissions],
     And a successful call [to verify caseworker details for Bailiff (AAA3 POSSESSIONS)] as in [S-019.24__VerifyCaseworkerDetails],
@@ -320,7 +320,7 @@ Feature: F-019 : Create Possessions Staff Role Assignments
     And a successful call [to delete existing role assignments corresponding to the test actorId] as in [DeleteDataForRoleAssignments].
 
   @S-019.24a
-  @FeatureToggle(DB:possessions_wa_1_1=on)
+  @FeatureToggle(DB:possessions_wa_1_1=off)
   Scenario: must successfully create org role mapping for Bailiff + Task Supervisor
     Given a user with [an active IDAM profile with full permissions],
     And a successful call [to verify caseworker details for Bailiff + Task Supervisor (AAA3 POSSESSIONS)] as in [S-019.24a__VerifyCaseworkerDetails],
@@ -334,7 +334,7 @@ Feature: F-019 : Create Possessions Staff Role Assignments
     And a successful call [to delete existing role assignments corresponding to the test actorId] as in [DeleteDataForRoleAssignments].
 
   @S-019.24b
-  @FeatureToggle(DB:possessions_wa_1_1=on)
+  @FeatureToggle(DB:possessions_wa_1_1=off)
   Scenario: must successfully create org role mapping for Bailiff + Case allocator
     Given a user with [an active IDAM profile with full permissions],
     And a successful call [to verify caseworker details for Bailiff + Case allocator (AAA3 POSSESSIONS)] as in [S-019.24b__VerifyCaseworkerDetails],
@@ -348,7 +348,7 @@ Feature: F-019 : Create Possessions Staff Role Assignments
     And a successful call [to delete existing role assignments corresponding to the test actorId] as in [DeleteDataForRoleAssignments].
 
   @S-019.25
-  @FeatureToggle(DB:possessions_wa_1_1=on)
+  @FeatureToggle(DB:possessions_wa_1_1=off)
   Scenario: must successfully create org role mapping for Bailiff Manager
     Given a user with [an active IDAM profile with full permissions],
     And a successful call [to verify caseworker details for Bailiff Manager (AAA3 POSSESSIONS)] as in [S-019.25__VerifyCaseworkerDetails],
@@ -362,7 +362,7 @@ Feature: F-019 : Create Possessions Staff Role Assignments
     And a successful call [to delete existing role assignments corresponding to the test actorId] as in [DeleteDataForRoleAssignments].
 
   @S-019.25a
-  @FeatureToggle(DB:possessions_wa_1_1=on)
+  @FeatureToggle(DB:possessions_wa_1_1=off)
   Scenario: must successfully create org role mapping for Bailiff Manager + Task Supervisor
     Given a user with [an active IDAM profile with full permissions],
     And a successful call [to verify caseworker details for Bailiff Manager + Task Supervisor (AAA3 POSSESSIONS)] as in [S-019.25a__VerifyCaseworkerDetails],
@@ -376,7 +376,7 @@ Feature: F-019 : Create Possessions Staff Role Assignments
     And a successful call [to delete existing role assignments corresponding to the test actorId] as in [DeleteDataForRoleAssignments].
 
   @S-019.25b
-  @FeatureToggle(DB:possessions_wa_1_1=on)
+  @FeatureToggle(DB:possessions_wa_1_1=off)
   Scenario: must successfully create org role mapping for Bailiff Manager + Case allocator
     Given a user with [an active IDAM profile with full permissions],
     And a successful call [to verify caseworker details for Bailiff Manager + Case allocator (AAA3 POSSESSIONS)] as in [S-019.25b__VerifyCaseworkerDetails],

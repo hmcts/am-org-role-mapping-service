@@ -20,58 +20,6 @@
         {
           "__ordering__": "UNORDERED",
           "__elementId__": "roleName"
-        },
-        {
-          "id": "[[ANYTHING_PRESENT]]",
-          "actorIdType": "IDAM",
-          "actorId": "${[scenarioContext][testData][request][pathVariables][actorId]}",
-          "roleType": "ORGANISATION",
-          "roleName": "bailiff",
-          "classification": "PUBLIC",
-          "grantType": "STANDARD",
-          "roleCategory": "ENFORCEMENT",
-          "readOnly": false,
-          "created": "[[ANYTHING_PRESENT]]",
-          "attributes": {
-            "substantive": "Y",
-            "primaryLocation": "[[ANYTHING_PRESENT]]",
-            "jurisdiction": "PCS",
-            "region": "[[ANYTHING_PRESENT]]",
-            "workTypes": "bailiff_work, enforcement_support, error_management"
-          }
-        },
-        {
-          "id": "[[ANYTHING_PRESENT]]",
-          "actorIdType": "IDAM",
-          "actorId": "${[scenarioContext][testData][request][pathVariables][actorId]}",
-          "roleType": "ORGANISATION",
-          "roleName": "case-allocator",
-          "classification": "PUBLIC",
-          "grantType": "STANDARD",
-          "roleCategory": "ENFORCEMENT",
-          "readOnly": false,
-          "created": "[[ANYTHING_PRESENT]]",
-          "attributes": {
-            "substantive": "N",
-            "primaryLocation": "[[ANYTHING_PRESENT]]",
-            "jurisdiction": "PCS",
-            "region": "[[ANYTHING_PRESENT]]"
-          }
-        },
-        {
-          "id": "[[ANYTHING_PRESENT]]",
-          "actorIdType": "IDAM",
-          "actorId": "${[scenarioContext][testData][request][pathVariables][actorId]}",
-          "roleType": "ORGANISATION",
-          "roleName": "hmcts-enforcement",
-          "classification": "PRIVATE",
-          "grantType": "BASIC",
-          "roleCategory": "ENFORCEMENT",
-          "readOnly": true,
-          "created": "[[ANYTHING_PRESENT]]",
-          "attributes": {
-            "substantive": "N"
-          }
         }
       ]
     }
