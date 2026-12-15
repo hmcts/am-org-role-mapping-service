@@ -219,3 +219,32 @@ then
 
     logMsg("Rule : possessions_specific_access_approver_ctsc_role");
 end;
+
+ /*
+  * Possessions ctsc "hearing-viewer" Org role mapping.
+  */
+ rule "possessions_hearing_viewer_ctsc"
+ when
+   $f:  FeatureFlag(status && flagName == FeatureFlagEnum.POSSESSIONS_WA_1_2.getValue())
+   $up: CaseWorkerAccessProfile((hasValidJobTitle(JobTitle.CTSC_TEAM_LEADER, JobTitle.CTSC_ADMIN)
+                                    && hasValidServiceCode(Jurisdiction.POSSESSIONS)),
+                                !suspended)
+ then
+    Map<String,JsonNode> attribute = new HashMap<>();
+    attribute.put("jurisdiction", JacksonUtils.convertObjectIntoJsonNode(Jurisdiction.POSSESSIONS.getName()));
+    attribute.put("primaryLocation", JacksonUtils.convertObjectIntoJsonNode($up.getPrimaryLocationId()));
+
+   insert(
+       RoleAssignment.builder()
+       .actorIdType(ActorIdType.IDAM)
+       .actorId($up.getId())
+       .roleCategory(RoleCategory.CTSC)
+       .roleType(RoleType.ORGANISATION)
+       .roleName(RoleName.HEARING_VIEWER)
+       .grantType(GrantType.STANDARD)
+       .classification(Classification.PUBLIC)
+       .readOnly(false)
+       .attributes(attribute)
+       .build());
+       logMsg("Rule : possessions_hearing_viewer_ctsc");
+ end;
