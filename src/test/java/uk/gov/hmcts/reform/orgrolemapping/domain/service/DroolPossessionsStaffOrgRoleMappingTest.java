@@ -274,7 +274,53 @@ class DroolPossessionsStaffOrgRoleMappingTest extends DroolBase {
         WORK_TYPES_ACCESS_REQUESTS
     );
 
+    private static final ExpectedRole ROLE_HEARING_VIEWER = expectedRole(
+        RoleName.HEARING_VIEWER,
+        RoleCategory.ADMIN,
+        JURISDICTION,
+        Classification.PUBLIC,
+        GrantType.STANDARD,
+        false,
+        NO_REGION,
+        PRIMARY_LOCATION_ID,
+        NO_WORK_TYPES
+    );
 
+    private static final ExpectedRole ROLE_HEARING_VIEWER_CTSC = expectedRole(
+        RoleName.HEARING_VIEWER,
+        RoleCategory.CTSC,
+        JURISDICTION,
+        Classification.PUBLIC,
+        GrantType.STANDARD,
+        false,
+        NO_REGION,
+        PRIMARY_LOCATION_ID,
+        NO_WORK_TYPES
+    );
+
+    private static final ExpectedRole ROLE_HEARING_MANAGER = expectedRole(
+        RoleName.HEARING_MANAGER,
+        RoleCategory.ADMIN,
+        JURISDICTION,
+        Classification.PUBLIC,
+        GrantType.STANDARD,
+        false,
+        NO_REGION,
+        PRIMARY_LOCATION_ID,
+        NO_WORK_TYPES
+    );
+
+    private static final ExpectedRole ROLE_HEARING_MANAGER_CTSC = expectedRole(
+        RoleName.HEARING_MANAGER,
+        RoleCategory.CTSC,
+        JURISDICTION,
+        Classification.PUBLIC,
+        GrantType.STANDARD,
+        false,
+        NO_REGION,
+        PRIMARY_LOCATION_ID,
+        NO_WORK_TYPES
+    );
 
     // Define expected roles for each job id.
 
@@ -284,21 +330,26 @@ class DroolPossessionsStaffOrgRoleMappingTest extends DroolBase {
         ROLE_HMCTS_ADMIN,
         specificAccessApproverAdmin(REGION_LDN),
         taskSupervisor(RoleCategory.ADMIN, REGION_LDN),
-        caseAllocator(RoleCategory.ADMIN, REGION_LDN)
+        caseAllocator(RoleCategory.ADMIN, REGION_LDN),
+        ROLE_HEARING_MANAGER,
+        ROLE_HEARING_VIEWER
     );
 
     private static final List<ExpectedRole> EXPECTED_ROLES_HEARING_CENTRE_ADMIN = List.of(
         ROLE_HEARING_CENTRE_ADMIN,
         ROLE_HMCTS_ADMIN,
         taskSupervisor(RoleCategory.ADMIN,  REGION_LDN),
-        caseAllocator(RoleCategory.ADMIN, REGION_LDN)
+        caseAllocator(RoleCategory.ADMIN, REGION_LDN),
+        ROLE_HEARING_MANAGER,
+        ROLE_HEARING_VIEWER
     );
 
     private static final List<ExpectedRole> EXPECTED_ROLES_WLU_ADMIN = List.of(
         ROLE_HMCTS_ADMIN,
         ROLE_WLU_ADMIN,
         taskSupervisor(RoleCategory.ADMIN, NO_REGION),
-        caseAllocator(RoleCategory.ADMIN, NO_REGION)
+        caseAllocator(RoleCategory.ADMIN, NO_REGION),
+        ROLE_HEARING_VIEWER
     );
 
     private static final List<ExpectedRole> EXPECTED_ROLES_WLU_TEAM_LEADER = List.of(
@@ -307,21 +358,25 @@ class DroolPossessionsStaffOrgRoleMappingTest extends DroolBase {
         ROLE_WLU_TEAM_LEADER,
         specificAccessApproverAdmin(NO_REGION),
         taskSupervisor(RoleCategory.ADMIN,  NO_REGION),
-        caseAllocator(RoleCategory.ADMIN, NO_REGION)
+        caseAllocator(RoleCategory.ADMIN, NO_REGION),
+        ROLE_HEARING_VIEWER
     );
 
     private static final List<ExpectedRole> EXPECTED_ROLES_BAILIFF_ADMIN = List.of(
         ROLE_HMCTS_ADMIN,
         ROLE_BAILIFF_ADMIN,
         taskSupervisor(RoleCategory.ADMIN, REGION_LDN),
-        caseAllocator(RoleCategory.ADMIN, REGION_LDN)
+        caseAllocator(RoleCategory.ADMIN, REGION_LDN),
+        ROLE_HEARING_VIEWER
     );
 
     private static final List<ExpectedRole> EXPECTED_ROLES_CTSC_ADMIN = List.of(
         ROLE_CTSC,
         ROLE_HMCTS_CTSC,
         taskSupervisor(RoleCategory.CTSC, NO_REGION),
-        caseAllocator(RoleCategory.CTSC, NO_REGION)
+        caseAllocator(RoleCategory.CTSC, NO_REGION),
+        ROLE_HEARING_MANAGER_CTSC,
+        ROLE_HEARING_VIEWER_CTSC
     );
 
     private static final List<ExpectedRole> EXPECTED_ROLES_CTSC_TEAM_LEADER = List.of(
@@ -330,7 +385,9 @@ class DroolPossessionsStaffOrgRoleMappingTest extends DroolBase {
         ROLE_HMCTS_CTSC,
         ROLE_SPECIFIC_ACCESS_APPROVER_CTSC,
         taskSupervisor(RoleCategory.CTSC, NO_REGION),
-        caseAllocator(RoleCategory.CTSC, NO_REGION)
+        caseAllocator(RoleCategory.CTSC, NO_REGION),
+        ROLE_HEARING_MANAGER_CTSC,
+        ROLE_HEARING_VIEWER_CTSC
     );
 
     static Stream<Arguments> possessionAdminScenarios() {

@@ -47,7 +47,7 @@ class DroolPossessionsHearingJudicialRoleMappingTest extends DroolBase {
     private static final ZonedDateTime YESTERDAY_DATE_TIME = ZonedDateTime.now(ZoneOffset.UTC).minusDays(1);
     private static final ZonedDateTime TOMORROW_DATE_TIME = ZonedDateTime.now(ZoneOffset.UTC).plusDays(1);
 
-    private static final Map<String, JsonNode> HEARING_VIEWER_ATTRIBUTES = Map.of(
+    static final Map<String, JsonNode> HEARING_VIEWER_ATTRIBUTES = Map.of(
         Attributes.Name.JURISDICTION, JacksonUtils.convertObjectIntoJsonNode(Jurisdiction.POSSESSIONS.getName()),
         Attributes.Name.PRIMARY_LOCATION, JacksonUtils.convertObjectIntoJsonNode(PRIMARY_LOCATION_ID));
 
