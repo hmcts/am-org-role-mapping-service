@@ -65,11 +65,7 @@ end;
 rule "v1_2_possessions_hearing_viewer_org_role"
 when
     $f:  FeatureFlag(status && flagName == FeatureFlagEnum.POSSESSIONS_WA_1_2.getValue())
-    $joh: JudicialOfficeHolder(office in (Office.Possessions.POSSESSION_JUDGE_FEE_PAID,
-                                          Office.Possessions.POSSESSION_JUDGE_SALARIED,
-                                          Office.Possessions.POSSESSION_CIRCUIT_JUDGE_SALARIED,
-                                          Office.Possessions.POSSESSION_CIRCUIT_JUDGE_FEE_PAID,
-                                          Office.Possessions.POSSESSION_LEADERSHIP_JUDGE_SALARIED))
+    $joh: JudicialOfficeHolder(jurisdiction in (Jurisdiction.POSSESSIONS.getName()))
 then
     Map<String,JsonNode> attribute = new HashMap<>();
     attribute.put(Attributes.Name.JURISDICTION, JacksonUtils.convertObjectIntoJsonNode(Jurisdiction.POSSESSIONS.getName()));
