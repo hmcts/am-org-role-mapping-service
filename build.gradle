@@ -381,7 +381,7 @@ dependencies {
     implementation group: 'io.projectreactor', name: 'reactor-core', version: '3.8.8'
     implementation group: 'commons-cli', name: 'commons-cli', version: '1.11.0'
     implementation group: 'com.google.guava', name: 'guava', version: '33.7.2-jre'
-    implementation group: 'com.github.ben-manes.caffeine', name: 'caffeine', version: '3.2.4'
+    implementation group: 'com.github.ben-manes.caffeine', name: 'caffeine', version: '3.3.1'
     implementation group: 'org.postgresql', name: 'postgresql', version: '42.7.15'
     implementation group: 'com.nimbusds', name: 'nimbus-jose-jwt', version: '10.9.1'
     implementation group: 'io.jsonwebtoken', name: 'jjwt', version: '0.9.1'
