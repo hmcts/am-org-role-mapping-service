@@ -30,10 +30,13 @@ import function uk.gov.hmcts.reform.orgrolemapping.helper.AssignmentRequestBuild
 /*
  * "Stage 1 mapping from judicial appointments/roles(coming from RD JRD access profiles) to judicial office holder.
  * "PRIVATELAW Circuit Judge-Salaried" business role mapping to JOH.
+ * Made obsolete in DTSAM-1495 - rule will be disabled when PRIVATELAW_WA_3_0 is enabled.
+ * To be removed in DTSAM-1499.
  */
 rule "privatelaw_circuit_judge_salaried_joh"
 when
    $f:  FeatureFlag(status && flagName == FeatureFlagEnum.PRIVATELAW_WA_1_0.getValue())
+   $f2: FeatureFlag(status == false && flagName == FeatureFlagEnum.PRIVATELAW_WA_3_0.getValue())
    $jap: JudicialAccessProfile(appointment == "Circuit Judge",
                                appointmentType in ("Salaried", "SPTW"),
                                (endTime == null || endTime.compareTo(ZonedDateTime.now()) >= 0),
@@ -57,10 +60,13 @@ end;
 
 /*
  * "PRIVATELAW Deputy Circuit Judge-Fee-Paid" business role business role mapping to JOH.
+ * Made obsolete in DTSAM-1495 - rule will be disabled when PRIVATELAW_WA_3_0 is enabled.
+ * To be removed in DTSAM-1499.
  */
 rule "privatelaw_deputy_circuit_judge_fee_paid_joh"
 when
    $f:  FeatureFlag(status && flagName == FeatureFlagEnum.PRIVATELAW_WA_1_0.getValue())
+   $f2: FeatureFlag(status == false && flagName == FeatureFlagEnum.PRIVATELAW_WA_3_0.getValue())
    $jap: JudicialAccessProfile(appointment == "Deputy Circuit Judge",
                                appointmentType == "Fee Paid",
                                (endTime == null || endTime.compareTo(ZonedDateTime.now()) >= 0),
@@ -86,10 +92,13 @@ end;
  * "PRIVATELAW Deputy District Judge-Fee-Paid" business role business role mapping to JOH For v1.6.
  * The creation of the JOH object accommodates for both 'Deputy District Judge-Fee-Paid'
  * and 'Deputy District Judge' appointments. See DTSAM-626.
+ * Made obsolete in DTSAM-1495 - rule will be disabled when PRIVATELAW_WA_3_0 is enabled.
+  * To be removed in DTSAM-1499.
  */
 rule "v1_6_privatelaw_deputy_district_judge_fee_paid_joh"
 when
    $f:  FeatureFlag(status && flagName == FeatureFlagEnum.PRIVATELAW_WA_1_6.getValue())
+   $f2: FeatureFlag(status == false && flagName == FeatureFlagEnum.PRIVATELAW_WA_3_0.getValue())
    $jap: JudicialAccessProfile(appointment in ("Deputy District Judge- Fee-Paid",
                                                 "Deputy District Judge"),
                                appointmentType == "Fee Paid",
@@ -116,10 +125,13 @@ end;
  * "PRIVATELAW Deputy District Judge - Sitting in Retirement-Fee-Paid" business role business role mapping to JOH For v1.6.
  * The creation of the JOH object accommodates for both 'Deputy District Judge- Sitting in Retirement'
  * and 'Deputy District Judge (sitting in retirement)' appointments. See DTSAM-626.
+ * Made obsolete in DTSAM-1495 - rule will be disabled when PRIVATELAW_WA_3_0 is enabled.
+  * To be removed in DTSAM-1499.
  */
 rule "v1_6_privatelaw_deputy_district_judge_sitting_in_retirement_fee_paid_joh"
 when
    $f:  FeatureFlag(status && flagName == FeatureFlagEnum.PRIVATELAW_WA_1_6.getValue())
+   $f2: FeatureFlag(status == false && flagName == FeatureFlagEnum.PRIVATELAW_WA_3_0.getValue())
    $jap: JudicialAccessProfile(appointment in ("Deputy District Judge- Sitting in Retirement",
                                                 "Deputy District Judge (sitting in retirement)"),
                                appointmentType == "Fee Paid",
@@ -144,10 +156,13 @@ end;
 
 /*
  * "PRIVATELAW District Judge" business role mapping to JOH.
+ * Made obsolete in DTSAM-1495 - rule will be disabled when PRIVATELAW_WA_3_0 is enabled.
+  * To be removed in DTSAM-1499.
  */
 rule "privatelaw_district_judge_salaried_joh"
 when
    $f:  FeatureFlag(status && flagName == FeatureFlagEnum.PRIVATELAW_WA_1_0.getValue())
+   $f2: FeatureFlag(status == false && flagName == FeatureFlagEnum.PRIVATELAW_WA_3_0.getValue())
    $jap: JudicialAccessProfile(appointment == "District Judge",
                                appointmentType in ("Salaried", "SPTW"),
                                (endTime == null || endTime.compareTo(ZonedDateTime.now()) >= 0),
@@ -171,10 +186,13 @@ end;
 
 /*
  * "PRIVATELAW Recorder-Fee-Paid" business role business role mapping to JOH.
+ * Made obsolete in DTSAM-1495 - rule will be disabled when PRIVATELAW_WA_3_0 is enabled.
+  * To be removed in DTSAM-1499.
  */
 rule "privatelaw_recorder_fee_paid_joh"
 when
    $f:  FeatureFlag(status && flagName == FeatureFlagEnum.PRIVATELAW_WA_1_0.getValue())
+   $f2: FeatureFlag(status == false && flagName == FeatureFlagEnum.PRIVATELAW_WA_3_0.getValue())
    $jap: JudicialAccessProfile(appointment == "Recorder",
                                appointmentType == "Fee Paid",
                                (endTime == null || endTime.compareTo(ZonedDateTime.now()) >= 0),
@@ -198,10 +216,13 @@ end;
 
 /*
  * "PRIVATELAW High Court Judge" business role mapping to JOH.
+ * Made obsolete in DTSAM-1495 - rule will be disabled when PRIVATELAW_WA_3_0 is enabled.
+  * To be removed in DTSAM-1499.
  */
 rule "privatelaw_high_court_judge_salaried_joh"
 when
    $f:  FeatureFlag(status && flagName == FeatureFlagEnum.PRIVATELAW_WA_1_0.getValue())
+   $f2: FeatureFlag(status == false && flagName == FeatureFlagEnum.PRIVATELAW_WA_3_0.getValue())
    $jap: JudicialAccessProfile(appointment == "High Court Judge",
                                appointmentType in ("Salaried", "SPTW"),
                                (endTime == null || endTime.compareTo(ZonedDateTime.now()) >= 0),
@@ -225,10 +246,13 @@ end;
 
 /*
  * "PRIVATELAW Designated Family Judge" business role mapping to JOH.
+ * Made obsolete in DTSAM-1495 - rule will be disabled when PRIVATELAW_WA_3_0 is enabled.
+  * To be removed in DTSAM-1499.
  */
 rule "privatelaw_designated_family_judge_salaried_joh"
 when
    $f:  FeatureFlag(status && flagName == FeatureFlagEnum.PRIVATELAW_WA_1_0.getValue())
+   $f2: FeatureFlag(status == false && flagName == FeatureFlagEnum.PRIVATELAW_WA_3_0.getValue())
    $jap: JudicialAccessProfile(appointment != null,
                                (endTime == null || endTime.compareTo(ZonedDateTime.now()) >= 0),
                                (roles != null && roles.contains("Designated Family Judge")),
@@ -253,10 +277,13 @@ end;
 
 /*
  * "PRIVATELAW Presiding Judge" business role mapping to JOH.
+ * Made obsolete in DTSAM-1495 - rule will be disabled when PRIVATELAW_WA_3_0 is enabled.
+  * To be removed in DTSAM-1499.
  */
 rule "privatelaw_presiding_judge_salaried_joh"
 when
    $f:  FeatureFlag(status && flagName == FeatureFlagEnum.PRIVATELAW_WA_1_0.getValue())
+   $f2: FeatureFlag(status == false && flagName == FeatureFlagEnum.PRIVATELAW_WA_3_0.getValue())
    $jap: JudicialAccessProfile(appointment != null,
                                (endTime == null || endTime.compareTo(ZonedDateTime.now()) >= 0),
                                (roles != null && roles.contains("Family Division Liaison Judge")),
@@ -280,10 +307,13 @@ end;
 
 /*
  * "PRIVATELAW Resident Judge Salaried" business role mapping to JOH.
+ * Made obsolete in DTSAM-1495 - rule will be disabled when PRIVATELAW_WA_3_0 is enabled.
+  * To be removed in DTSAM-1499.
  */
 rule "privatelaw_resident_judge_salaried_joh"
 when
    $f:  FeatureFlag(status && flagName == FeatureFlagEnum.PRIVATELAW_WA_1_0.getValue())
+   $f2: FeatureFlag(status == false && flagName == FeatureFlagEnum.PRIVATELAW_WA_3_0.getValue())
    $jap: JudicialAccessProfile(appointment != null,
                                (endTime == null || endTime.compareTo(ZonedDateTime.now()) >= 0),
                                (roles != null && roles.contains("Senior Family Liaison Judge")),
@@ -307,10 +337,13 @@ end;
 
 /*
  * "PRIVATELAW Deputy District Judge – PRFD-Fee-Paid" business role mapping to JOH.
+ * Made obsolete in DTSAM-1495 - rule will be disabled when PRIVATELAW_WA_3_0 is enabled.
+  * To be removed in DTSAM-1499.
  */
 rule "privatelaw_deputy_district_judge_prfd_fee_paid_joh"
 when
    $f:  FeatureFlag(status && flagName == FeatureFlagEnum.PRIVATELAW_WA_1_0.getValue())
+   $f2: FeatureFlag(status == false && flagName == FeatureFlagEnum.PRIVATELAW_WA_3_0.getValue())
    $jap: JudicialAccessProfile(appointment == "Deputy District Judge - PRFD",
                                appointmentType == "Fee Paid",
                                (endTime == null || endTime.compareTo(ZonedDateTime.now()) >= 0),
@@ -334,10 +367,13 @@ end;
 
 /*
  * "PRIVATELAW Deputy District Judge (MC)-Fee-Paid" business role mapping to JOH.
+ * Made obsolete in DTSAM-1495 - rule will be disabled when PRIVATELAW_WA_3_0 is enabled.
+  * To be removed in DTSAM-1499.
  */
 rule "privatelaw_deputy_district_judge_mc_fee_paid_joh"
 when
    $f:  FeatureFlag(status && flagName == FeatureFlagEnum.PRIVATELAW_WA_1_0.getValue())
+   $f2: FeatureFlag(status == false && flagName == FeatureFlagEnum.PRIVATELAW_WA_3_0.getValue())
    $jap: JudicialAccessProfile(appointment == "Deputy District Judge (MC)- Fee paid",
                                appointmentType == "Fee Paid",
                                (endTime == null || endTime.compareTo(ZonedDateTime.now()) >= 0),
@@ -361,10 +397,13 @@ end;
 
 /*
  * "PRIVATELAW Deputy District Judge (MC)-Sitting in Retirement-Fee-Paid" business role mapping to JOH.
+ * Made obsolete in DTSAM-1495 - rule will be disabled when PRIVATELAW_WA_3_0 is enabled.
+  * To be removed in DTSAM-1499.
  */
 rule "privatelaw_deputy_district_judge_mc_sitting_in_retirement_fee_paid_joh"
 when
    $f:  FeatureFlag(status && flagName == FeatureFlagEnum.PRIVATELAW_WA_1_0.getValue())
+   $f2: FeatureFlag(status == false && flagName == FeatureFlagEnum.PRIVATELAW_WA_3_0.getValue())
    $jap: JudicialAccessProfile(appointment == "Deputy District Judge (MC)- Sitting in Retirement",
                                appointmentType == "Fee Paid",
                                (endTime == null || endTime.compareTo(ZonedDateTime.now()) >= 0),
@@ -388,10 +427,13 @@ end;
 
 /*
  * "PRIVATELAW Deputy High Court Judge-Fee-Paid" business role mapping to JOH.
+ * Made obsolete in DTSAM-1495 - rule will be disabled when PRIVATELAW_WA_3_0 is enabled.
+  * To be removed in DTSAM-1499.
  */
 rule "privatelaw_deputy_high_court_judge_fee_paid_joh"
 when
    $f:  FeatureFlag(status && flagName == FeatureFlagEnum.PRIVATELAW_WA_1_0.getValue())
+   $f2: FeatureFlag(status == false && flagName == FeatureFlagEnum.PRIVATELAW_WA_3_0.getValue())
    $jap: JudicialAccessProfile(appointment == "Deputy High Court Judge",
                                appointmentType == "Fee Paid",
                                (endTime == null || endTime.compareTo(ZonedDateTime.now()) >= 0),
@@ -415,10 +457,13 @@ end;
 
 /*
  * "PRIVATELAW District Judge (MC)-Salaried" business role mapping to JOH.
+ * Made obsolete in DTSAM-1495 - rule will be disabled when PRIVATELAW_WA_3_0 is enabled.
+  * To be removed in DTSAM-1499.
  */
 rule "privatelaw_district_judge_mc_fee_paid_joh"
 when
    $f:  FeatureFlag(status && flagName == FeatureFlagEnum.PRIVATELAW_WA_1_0.getValue())
+   $f2: FeatureFlag(status == false && flagName == FeatureFlagEnum.PRIVATELAW_WA_3_0.getValue())
    $jap: JudicialAccessProfile(appointment == "District Judge (MC)",
                                appointmentType in ("Salaried", "SPTW"),
                                (endTime == null || endTime.compareTo(ZonedDateTime.now()) >= 0),
@@ -442,10 +487,13 @@ end;
 
 /*
  * "PRIVATELAW High Court Judge - Sitting in Retirement-Fee-Paid" business role mapping to JOH.
+ * Made obsolete in DTSAM-1495 - rule will be disabled when PRIVATELAW_WA_3_0 is enabled.
+  * To be removed in DTSAM-1499.
  */
 rule "privatelaw_high_court_judge_sitting_in_retirement_fee_paid_joh"
 when
    $f:  FeatureFlag(status && flagName == FeatureFlagEnum.PRIVATELAW_WA_1_0.getValue())
+   $f2: FeatureFlag(status == false && flagName == FeatureFlagEnum.PRIVATELAW_WA_3_0.getValue())
    $jap: JudicialAccessProfile(appointment == "High Court Judge- Sitting in Retirement",
                                appointmentType == "Fee Paid",
                                (endTime == null || endTime.compareTo(ZonedDateTime.now()) >= 0),
@@ -498,10 +546,13 @@ end;
 
 /*
  * "PRIVATELAW Magistrates-Voluntary" business role business role mapping to JOH.
+ * Made obsolete in DTSAM-1495 - rule will be disabled when PRIVATELAW_WA_3_0 is enabled.
+  * To be removed in DTSAM-1499.
  */
 rule "privatelaw_magistrates_voluntary_joh"
 when
    $f:  FeatureFlag(status && flagName == FeatureFlagEnum.PRIVATELAW_WA_1_0.getValue())
+   $f2: FeatureFlag(status == false && flagName == FeatureFlagEnum.PRIVATELAW_WA_3_0.getValue())
    $jap: JudicialAccessProfile(appointment == "Magistrate",
                                appointmentType == "Voluntary",
                                (endTime == null || endTime.compareTo(ZonedDateTime.now()) >= 0),
@@ -525,10 +576,13 @@ end;
 
 /*
  * "PRIVATELAW District Judge (MC) (sitting in retirement)-Fee-Paid" business role mapping to JOH For v1.6.
+ * Made obsolete in DTSAM-1495 - rule will be disabled when PRIVATELAW_WA_3_0 is enabled.
+  * To be removed in DTSAM-1499.
  */
 rule "v1_6_privatelaw_district_judge_mc_sitting_in_retirement_fee_paid_joh"
 when
    $f:  FeatureFlag(status && flagName == FeatureFlagEnum.PRIVATELAW_WA_1_6.getValue())
+   $f2: FeatureFlag(status == false && flagName == FeatureFlagEnum.PRIVATELAW_WA_3_0.getValue())
    $jap: JudicialAccessProfile(appointment == "District Judge (MC) (sitting in retirement)",
                                appointmentType == "Fee Paid",
                                (endTime == null || endTime.compareTo(ZonedDateTime.now()) >= 0),
@@ -552,10 +606,13 @@ end;
 
 /*
  * "PRIVATELAW District Judge (sitting in retirement)-Fee-Paid" business role mapping to JOH For v1.6.
+ * Made obsolete in DTSAM-1495 - rule will be disabled when PRIVATELAW_WA_3_0 is enabled.
+  * To be removed in DTSAM-1499.
  */
 rule "v1_6_privatelaw_district_judge_sitting_in_retirement_fee_paid_joh"
 when
    $f:  FeatureFlag(status && flagName == FeatureFlagEnum.PRIVATELAW_WA_1_6.getValue())
+   $f2: FeatureFlag(status == false && flagName == FeatureFlagEnum.PRIVATELAW_WA_3_0.getValue())
    $jap: JudicialAccessProfile(appointment == "District Judge (sitting in retirement)",
                                appointmentType == "Fee Paid",
                                (endTime == null || endTime.compareTo(ZonedDateTime.now()) >= 0),
@@ -579,10 +636,13 @@ end;
 
 /*
  * "PRIVATELAW FL401-Judge–Fee-Paid" business role mapping to JOH.
+ * Made obsolete in DTSAM-1495 - rule will be disabled when PRIVATELAW_WA_3_0 is enabled.
+  * To be removed in DTSAM-1499.
  */
 rule "v1_7_privatelaw_fl401_judge_fee_paid_joh"
 when
    $f:  FeatureFlag(status && flagName == FeatureFlagEnum.PRIVATELAW_WA_1_7.getValue())
+   $f2: FeatureFlag(status == false && flagName == FeatureFlagEnum.PRIVATELAW_WA_3_0.getValue())
    $jap: JudicialAccessProfile(appointment in( "Deputy District Judge- Fee-Paid",
                                             "Deputy District Judge",
                                             "Deputy District Judge- Sitting in Retirement",
@@ -610,10 +670,13 @@ end;
 
 /*
  * "PRIVATELAW FL401-Judge–Salaried" business role mapping to JOH.
+ * Made obsolete in DTSAM-1495 - rule will be disabled when PRIVATELAW_WA_3_0 is enabled.
+  * To be removed in DTSAM-1499.
  */
 rule "v1_7_privatelaw_fl401_judge_salaried_joh"
 when
    $f:  FeatureFlag(status && flagName == FeatureFlagEnum.PRIVATELAW_WA_1_7.getValue())
+   $f2: FeatureFlag(status == false && flagName == FeatureFlagEnum.PRIVATELAW_WA_3_0.getValue())
    $jap: JudicialAccessProfile(appointment == "District Judge",
                                appointmentType in ("Salaried", "SPTW"),
                                (endTime == null || endTime.compareTo(ZonedDateTime.now()) >= 0),
@@ -637,10 +700,13 @@ end;
 
 /*
  * "PRIVATELAW Circuit Judge (sitting in retirement)-Fee-Paid" business role mapping to JOH For v1.8.
+ * Made obsolete in DTSAM-1495 - rule will be disabled when PRIVATELAW_WA_3_0 is enabled.
+  * To be removed in DTSAM-1499.
  */
 rule "v1_8_privatelaw_circuit_judge_sitting_in_retirement_fee_paid_joh"
 when
    $f:  FeatureFlag(status && flagName == FeatureFlagEnum.PRIVATELAW_WA_1_8.getValue())
+   $f2: FeatureFlag(status == false && flagName == FeatureFlagEnum.PRIVATELAW_WA_3_0.getValue())
    $jap: JudicialAccessProfile(appointment == "Circuit Judge (sitting in retirement)",
                                appointmentType == "Fee Paid",
                                (endTime == null || endTime.compareTo(ZonedDateTime.now()) >= 0),
@@ -665,11 +731,14 @@ end;
 
 /*
  * "PRIVATELAW Tribunal Judge – Fee-Paid" business role mapping to JOH.
+ * Made obsolete in DTSAM-1495 - rule will be disabled when PRIVATELAW_WA_3_0 is enabled.
+  * To be removed in DTSAM-1499.
  */
 
 rule "v2_0_privatelaw_tribunal_judge_fee_paid_joh"
 when
    $f:  FeatureFlag(status && flagName == FeatureFlagEnum.PRIVATELAW_WA_2_0.getValue())
+   $f2: FeatureFlag(status == false && flagName == FeatureFlagEnum.PRIVATELAW_WA_3_0.getValue())
    $jap: JudicialAccessProfile(hasAppointmentCode(Appointment.TRIBUNAL_JUDGE),
                                isFeePaid(),
                                hasValidAuthorisation(Jurisdiction.PRIVATELAW),
@@ -690,4 +759,219 @@ then
           .build()
   );
   logMsg("Rule : v2_0_privatelaw_tribunal_judge_fee_paid_joh");
+end;
+
+/*1 PRL District Judge-Salaried
+/*
+ * "PRIVATELAW District Judge-Salaried" business role mapping v3_0.
+ */
+rule "v3_0_privatelaw_district_judge_salaried_joh"
+when
+   $f:  FeatureFlag(status && flagName == FeatureFlagEnum.PRIVATELAW_WA_3_0.getValue())
+   $jap: JudicialAccessProfile(isSalaried(),
+                               hasValidEndDate(),
+                               hasValidAuthorisation(Jurisdiction.PRIVATELAW))
+then
+  insert(
+      JudicialOfficeHolder.builder()
+      .userId($jap.getUserId())
+      .office(Office.PrivateLaw.DISTRICT_JUDGE_SALARIED)
+      .jurisdiction(Jurisdiction.PRIVATELAW.getName())
+      .ticketCodes($jap.getTicketCodes())
+      .beginTime($jap.getBeginTime())
+      .endTime($jap.getEndTime())
+      .regionId($jap.getRegionId())
+      .baseLocationId($jap.getBaseLocationId())
+      .primaryLocation($jap.getPrimaryLocationId())
+      .contractType($jap.getAppointmentType())
+      .build());
+      logMsg("Rule : v3_0_privatelaw_district_judge_salaried_joh");
+end;
+
+/*2 PRL Circuit Judge-Salaried
+/*
+ * "PRIVATELAW Circuit Judge-Salaried" business role mapping v3_0.
+ */
+rule "v3_0_privatelaw_circuit_judge_salaried_joh"
+when
+   $f:  FeatureFlag(status && flagName == FeatureFlagEnum.PRIVATELAW_WA_3_0.getValue())
+   $jap: JudicialAccessProfile(isSalaried(),
+                               hasValidEndDate(),
+                               hasValidAuthorisation(Jurisdiction.PRIVATELAW))
+then
+  insert(
+      JudicialOfficeHolder.builder()
+      .userId($jap.getUserId())
+      .office(Office.PrivateLaw.CIRCUIT_JUDGE_SALARIED)
+      .jurisdiction(Jurisdiction.PRIVATELAW.getName())
+      .ticketCodes($jap.getTicketCodes())
+      .beginTime($jap.getBeginTime())
+      .endTime($jap.getEndTime())
+      .regionId($jap.getRegionId())
+      .baseLocationId($jap.getBaseLocationId())
+      .primaryLocation($jap.getPrimaryLocationId())
+      .contractType($jap.getAppointmentType())
+      .build());
+      logMsg("Rule : v3_0_privatelaw_circuit_judge_salaried_joh");
+end;
+
+/*3 PRL District Judge-Fee-Paid
+/*
+ * "PRIVATELAW District Judge-FeePaid" business role mapping v3_0.
+ */
+rule "v3_0_privatelaw_district_judge_fee_paid_joh"
+when
+   $f:  FeatureFlag(status && flagName == FeatureFlagEnum.PRIVATELAW_WA_3_0.getValue())
+   $jap: JudicialAccessProfile(isFeePaid(),
+                               hasValidEndDate(),
+                               hasValidAuthorisation(Jurisdiction.PRIVATELAW))
+then
+  insert(
+      JudicialOfficeHolder.builder()
+      .userId($jap.getUserId())
+      .office(Office.PrivateLaw.DISTRICT_JUDGE_FEE_PAID)
+      .jurisdiction(Jurisdiction.PRIVATELAW.getName())
+      .ticketCodes($jap.getTicketCodes())
+      .beginTime($jap.getBeginTime())
+      .endTime($jap.getEndTime())
+      .regionId($jap.getRegionId())
+      .baseLocationId($jap.getBaseLocationId())
+      .primaryLocation($jap.getPrimaryLocationId())
+      .contractType($jap.getAppointmentType())
+      .build());
+      logMsg("Rule : v3_0_privatelaw_district_judge_fee_paid_joh");
+end;
+
+/*4 PRL Circuit Judge-Fee-Paid
+/*
+ * "PRIVATELAW Circuit Judge-FeePaid" business role mapping v3_0.
+ */
+rule "v3_0_privatelaw_circuit_judge_fee_paid_joh"
+when
+   $f:  FeatureFlag(status && flagName == FeatureFlagEnum.PRIVATELAW_WA_3_0.getValue())
+   $jap: JudicialAccessProfile(isFeePaid(),
+                               hasValidEndDate(),
+                               hasValidAuthorisation(Jurisdiction.PRIVATELAW))
+then
+  insert(
+      JudicialOfficeHolder.builder()
+      .userId($jap.getUserId())
+      .office(Office.PrivateLaw.CIRCUIT_JUDGE_FEE_PAID)
+      .jurisdiction(Jurisdiction.PRIVATELAW.getName())
+      .ticketCodes($jap.getTicketCodes())
+      .beginTime($jap.getBeginTime())
+      .endTime($jap.getEndTime())
+      .regionId($jap.getRegionId())
+      .baseLocationId($jap.getBaseLocationId())
+      .primaryLocation($jap.getPrimaryLocationId())
+      .contractType($jap.getAppointmentType())
+      .build());
+      logMsg("Rule : v3_0_privatelaw_circuit_judge_fee_paid_joh");
+end;
+
+/*5 PRL Senior Judge-Salaried
+/*
+ * "PRIVATELAW Senior Judge-Salaried" business role mapping v3_0.
+ */
+rule "v3_0_privatelaw_senior_judge_salaried_joh"
+when
+   $f:  FeatureFlag(status && flagName == FeatureFlagEnum.PRIVATELAW_WA_3_0.getValue())
+   $jap: JudicialAccessProfile(isSalaried(),
+                               hasValidEndDate(),
+                               hasValidAuthorisation(Jurisdiction.PRIVATELAW))
+then
+  insert(
+      JudicialOfficeHolder.builder()
+      .userId($jap.getUserId())
+      .office(Office.PrivateLaw.SENIOR_JUDGE_SALARIED)
+      .jurisdiction(Jurisdiction.PRIVATELAW.getName())
+      .ticketCodes($jap.getTicketCodes())
+      .beginTime($jap.getBeginTime())
+      .endTime($jap.getEndTime())
+      .regionId($jap.getRegionId())
+      .baseLocationId($jap.getBaseLocationId())
+      .primaryLocation($jap.getPrimaryLocationId())
+      .contractType($jap.getAppointmentType())
+      .build());
+      logMsg("Rule : v3_0_privatelaw_senior_judge_salaried_joh");
+end;
+
+/*6 FL401-Judge - Fee Paid
+/*
+ * "PRIVATELAW FL401 Judge-fee-paid" business role mapping v3_0.
+ */
+rule "v3_0_privatelaw_fl401_judge_fee_paid_joh"
+when
+   $f:  FeatureFlag(status && flagName == FeatureFlagEnum.PRIVATELAW_WA_3_0.getValue())
+   $jap: JudicialAccessProfile(isSalaried(),
+                               hasValidEndDate(),
+                               hasValidAuthorisation(Jurisdiction.PRIVATELAW))
+then
+  insert(
+      JudicialOfficeHolder.builder()
+      .userId($jap.getUserId())
+      .office(Office.PrivateLaw.FL401_JUDGE_FEE_PAID)
+      .jurisdiction(Jurisdiction.PRIVATELAW.getName())
+      .ticketCodes($jap.getTicketCodes())
+      .beginTime($jap.getBeginTime())
+      .endTime($jap.getEndTime())
+      .regionId($jap.getRegionId())
+      .baseLocationId($jap.getBaseLocationId())
+      .primaryLocation($jap.getPrimaryLocationId())
+      .contractType($jap.getAppointmentType())
+      .build());
+      logMsg("Rule : v3_0_privatelaw_fl401_judge_fee_paid_joh");
+end;
+/*7 FL401-Judge - Salaried
+/*
+ * "PRIVATELAW FL401 Judge-Salaried" business role mapping v3_0.
+ */
+rule "v3_0_privatelaw_fl401_judge_salaried_joh"
+when
+   $f:  FeatureFlag(status && flagName == FeatureFlagEnum.PRIVATELAW_WA_3_0.getValue())
+   $jap: JudicialAccessProfile(isSalaried(),
+                               hasValidEndDate(),
+                               hasValidAuthorisation(Jurisdiction.PRIVATELAW))
+then
+  insert(
+      JudicialOfficeHolder.builder()
+      .userId($jap.getUserId())
+      .office(Office.PrivateLaw.FL401_JUDGE_SALARIED)
+      .jurisdiction(Jurisdiction.PRIVATELAW.getName())
+      .ticketCodes($jap.getTicketCodes())
+      .beginTime($jap.getBeginTime())
+      .endTime($jap.getEndTime())
+      .regionId($jap.getRegionId())
+      .baseLocationId($jap.getBaseLocationId())
+      .primaryLocation($jap.getPrimaryLocationId())
+      .contractType($jap.getAppointmentType())
+      .build());
+      logMsg("Rule : v3_0_privatelaw_fl401_judge_salaried_joh");
+end;
+
+/*8 Magistrate
+/*
+ * "PRIVATELAW Magistrate Voluntary" business role mapping v3_0.
+ */
+rule "v3_0_privatelaw_magistrate_voluntary_joh"
+when
+   $f:  FeatureFlag(status && flagName == FeatureFlagEnum.PRIVATELAW_WA_3_0.getValue())
+   $jap: JudicialAccessProfile(isVoluntary(),
+                               hasValidEndDate(),
+                               hasValidAuthorisation(Jurisdiction.PRIVATELAW))
+then
+  insert(
+      JudicialOfficeHolder.builder()
+      .userId($jap.getUserId())
+      .office(Office.PrivateLaw.MAGISTRATE_VOLUNTARY)
+      .jurisdiction(Jurisdiction.PRIVATELAW.getName())
+      .ticketCodes($jap.getTicketCodes())
+      .beginTime($jap.getBeginTime())
+      .endTime($jap.getEndTime())
+      .regionId($jap.getRegionId())
+      .baseLocationId($jap.getBaseLocationId())
+      .primaryLocation($jap.getPrimaryLocationId())
+      .contractType($jap.getAppointmentType())
+      .build());
+      logMsg("Rule : v3_0_privatelaw_magistrate_voluntary_joh");
 end;

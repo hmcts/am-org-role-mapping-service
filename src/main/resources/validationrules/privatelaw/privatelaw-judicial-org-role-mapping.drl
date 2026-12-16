@@ -2,6 +2,8 @@ package validationrules.privatelaw;
 
 import uk.gov.hmcts.reform.orgrolemapping.domain.model.RoleAssignment;
 import uk.gov.hmcts.reform.orgrolemapping.domain.model.constants.JudicialOfficeHolder.Office;
+import uk.gov.hmcts.reform.orgrolemapping.domain.model.constants.RoleAssignmentConstants.Attributes;
+import uk.gov.hmcts.reform.orgrolemapping.domain.model.constants.RoleAssignmentConstants.RoleName;
 import uk.gov.hmcts.reform.orgrolemapping.domain.model.enums.ActorIdType;
 import uk.gov.hmcts.reform.orgrolemapping.domain.model.enums.RoleCategory;
 import uk.gov.hmcts.reform.orgrolemapping.domain.model.enums.RoleType;
@@ -20,10 +22,13 @@ import function uk.gov.hmcts.reform.orgrolemapping.domain.service.RequestMapping
 
 /*
  * PRIVATELAW "judge" Org role mapping for v1_6.
+ * Made obsolete in DTSAM-1495 - rule will be disabled when PRIVATELAW_WA_3_0 is enabled.
+ * To be removed in DTSAM-1499.
  */
 rule "v1_6_privatelaw_judge_org_role"
 when
   $f:  FeatureFlag(status && flagName == FeatureFlagEnum.PRIVATELAW_WA_1_6.getValue())
+  $f2: FeatureFlag(status == false && flagName == FeatureFlagEnum.PRIVATELAW_WA_3_0.getValue())
   $joh: JudicialOfficeHolder(office in ( "PRIVATELAW District Judge-Salaried",
                                          "PRIVATELAW Presiding Judge-Salaried",
                                          "PRIVATELAW Resident Judge-Salaried",
@@ -37,7 +42,7 @@ then
    attribute.put("jurisdiction", JacksonUtils.convertObjectIntoJsonNode("PRIVATELAW"));
    attribute.put("primaryLocation", JacksonUtils.convertObjectIntoJsonNode($joh.getPrimaryLocation()));
    attribute.put("region", JacksonUtils.convertObjectIntoJsonNode($joh.getRegionId()));
-   attribute.put("workTypes", JacksonUtils.convertObjectIntoJsonNode("hearing_work,decision_making_work,applications,routine_work"));
+   attribute.put("WORK_TYPES", JacksonUtils.convertObjectIntoJsonNode("hearing_work,decision_making_work,applications,routine_work"));
   insert(
       RoleAssignment.builder()
       .actorIdType(ActorIdType.IDAM)
@@ -57,11 +62,47 @@ then
 end;
 
 /*
+ * PRIVATELAW "judge" Org role mapping for v3.0.
+ */
+rule "v3_0_privatelaw_judge_org_role"
+when
+  $f:  FeatureFlag(status && flagName == FeatureFlagEnum.PRIVATELAW_WA_3_0.getValue())
+  $joh: JudicialOfficeHolder(office in ( Office.PrivateLaw.DISTRICT_JUDGE_SALARIED,
+                                         Office.PrivateLaw.CIRCUIT_JUDGE_SALARIED))
+then
+   Map<String,JsonNode> attribute = new HashMap<>();
+   attribute.put(Attributes.Name.CONTRACT_TYPE, JacksonUtils.convertObjectIntoJsonNode(Attributes.ContractType.SALARIED));
+   attribute.put(Attributes.Name.JURISDICTION, JacksonUtils.convertObjectIntoJsonNode(Jurisdiction.PRIVATELAW.getName()));
+   attribute.put(Attributes.Name.PRIMARY_LOCATION, JacksonUtils.convertObjectIntoJsonNode($joh.getPrimaryLocation()));
+   attribute.put(Attributes.Name.REGION, JacksonUtils.convertObjectIntoJsonNode($joh.getRegionId()));
+   attribute.put(Attributes.Name.WORK_TYPES, JacksonUtils.convertObjectIntoJsonNode("hearing_work,decision_making_work,applications,routine_work"));
+  insert(
+      RoleAssignment.builder()
+      .actorIdType(ActorIdType.IDAM)
+      .actorId($joh.getUserId())
+      .roleCategory(RoleCategory.JUDICIAL)
+      .roleType(RoleType.ORGANISATION)
+      .roleName(RoleName.JUDGE)
+      .grantType(GrantType.STANDARD)
+      .classification(Classification.PUBLIC)
+      .readOnly(false)
+      .beginTime($joh.getBeginTime())
+      .endTime($joh.getEndTime() !=null ? $joh.getEndTime().plusDays(1):null)
+      .attributes(attribute)
+      .authorisations($joh.getTicketCodes())
+      .build());
+      logMsg("Rule : v3_0_privatelaw_judge_org_role");
+end;
+
+/*
  * PRIVATELAW "leadership-judge" Org role mapping.
+ * Made obsolete in DTSAM-1495 - rule will be disabled when PRIVATELAW_WA_3_0 is enabled.
+ * To be removed in DTSAM-1499.
  */
 rule "privatelaw_leadership_judge_org_role"
 when
   $f:  FeatureFlag(status && flagName == FeatureFlagEnum.PRIVATELAW_WA_1_0.getValue())
+  $f2: FeatureFlag(status == false && flagName == FeatureFlagEnum.PRIVATELAW_WA_3_0.getValue())
   $joh: JudicialOfficeHolder(office in ( "PRIVATELAW Designated Family Judge-Salaried"))
 then
    Map<String,JsonNode> attribute = new HashMap<>();
@@ -88,11 +129,45 @@ then
 end;
 
 /*
+ * PRIVATELAW "leadership-judge" Org role mapping for v3_0.
+ */
+rule "v3_0_privatelaw_leadership_judge_org_role"
+when
+  $f:  FeatureFlag(status && flagName == FeatureFlagEnum.PRIVATELAW_WA_3_0.getValue())
+  $joh: JudicialOfficeHolder(office in ( Office.PrivateLaw.SENIOR_JUDGE_SALARIED))
+then
+   Map<String,JsonNode> attribute = new HashMap<>();
+   attribute.put(Attributes.Name.CONTRACT_TYPE, JacksonUtils.convertObjectIntoJsonNode(Attributes.ContractType.SALARIED));
+   attribute.put(Attributes.Name.JURISDICTION, JacksonUtils.convertObjectIntoJsonNode(Jurisdiction.PRIVATELAW.getName()));
+   attribute.put(Attributes.Name.PRIMARY_LOCATION, JacksonUtils.convertObjectIntoJsonNode($joh.getPrimaryLocation()));
+   attribute.put(Attributes.Name.REGION, JacksonUtils.convertObjectIntoJsonNode($joh.getRegionId()));
+  insert(
+      RoleAssignment.builder()
+      .actorIdType(ActorIdType.IDAM)
+      .actorId($joh.getUserId())
+      .roleCategory(RoleCategory.JUDICIAL)
+      .roleType(RoleType.ORGANISATION)
+      .roleName(RoleName.LEADERSHIP_JUDGE)
+      .grantType(GrantType.STANDARD)
+      .classification(Classification.PUBLIC)
+      .readOnly(false)
+      .beginTime($joh.getBeginTime())
+      .endTime($joh.getEndTime() !=null ? $joh.getEndTime().plusDays(1):null)
+      .attributes(attribute)
+      .authorisations($joh.getTicketCodes())
+      .build());
+      logMsg("Rule : v3_0_privatelaw_leadership_judge_org_role");
+end;
+
+/*
  * PRIVATELAW "circuit-judge" Org role mapping for v1_6.
+ * Made obsolete in DTSAM-1495 - rule will be disabled when PRIVATELAW_WA_3_0 is enabled.
+ * To be removed in DTSAM-1499.
  */
 rule "v1_6_privatelaw_circuit_judge_org_role"
 when
   $f:  FeatureFlag(status && flagName == FeatureFlagEnum.PRIVATELAW_WA_1_6.getValue())
+  $f2: FeatureFlag(status == false && flagName == FeatureFlagEnum.PRIVATELAW_WA_3_0.getValue())
   $joh: JudicialOfficeHolder(office in ( "PRIVATELAW Circuit Judge-Salaried", "PRIVATELAW High Court Judge-Salaried"))
 
 then
@@ -101,7 +176,7 @@ then
    attribute.put("jurisdiction", JacksonUtils.convertObjectIntoJsonNode("PRIVATELAW"));
    attribute.put("primaryLocation", JacksonUtils.convertObjectIntoJsonNode($joh.getPrimaryLocation()));
    attribute.put("region", JacksonUtils.convertObjectIntoJsonNode($joh.getRegionId()));
-   attribute.put("workTypes", JacksonUtils.convertObjectIntoJsonNode("hearing_work,decision_making_work,applications,routine_work"));
+   attribute.put("WORK_TYPES", JacksonUtils.convertObjectIntoJsonNode("hearing_work,decision_making_work,applications,routine_work"));
 
   insert(
       RoleAssignment.builder()
@@ -122,11 +197,50 @@ then
 end;
 
 /*
+ * PRIVATELAW "circuit-judge" Org role mapping for v3_0.
+ */
+rule "v3_0_privatelaw_circuit_judge_org_role"
+when
+  $f:  FeatureFlag(status && flagName == FeatureFlagEnum.PRIVATELAW_WA_3_0.getValue())
+  $joh: JudicialOfficeHolder(office in (  Office.PrivateLaw.CIRCUIT_JUDGE_SALARIED,
+                                          Office.PrivateLaw.CIRCUIT_JUDGE_FEE_PAID))
+
+then
+   Map<String,JsonNode> attribute = new HashMap<>();
+
+   attribute.put(Attributes.Name.CONTRACT_TYPE, JacksonUtils.convertObjectIntoJsonNode(Attributes.ContractType.SALARIED));
+   attribute.put(Attributes.Name.JURISDICTION, JacksonUtils.convertObjectIntoJsonNode(Jurisdiction.PRIVATELAW.getName()));
+   attribute.put(Attributes.Name.PRIMARY_LOCATION, JacksonUtils.convertObjectIntoJsonNode($joh.getPrimaryLocation()));
+   attribute.put(Attributes.Name.REGION, JacksonUtils.convertObjectIntoJsonNode($joh.getRegionId()));
+   attribute.put(Attributes.Name.WORK_TYPES, JacksonUtils.convertObjectIntoJsonNode("hearing_work,decision_making_work,applications,routine_work"));
+
+  insert(
+      RoleAssignment.builder()
+      .actorIdType(ActorIdType.IDAM)
+      .actorId($joh.getUserId())
+      .roleCategory(RoleCategory.JUDICIAL)
+      .roleType(RoleType.ORGANISATION)
+      .roleName(RoleName.CIRCUIT_JUDGE)
+      .grantType(GrantType.STANDARD)
+      .classification(Classification.PUBLIC)
+      .readOnly(false)
+      .beginTime($joh.getBeginTime())
+      .endTime($joh.getEndTime() !=null ? $joh.getEndTime().plusDays(1):null)
+      .attributes(attribute)
+      .authorisations($joh.getTicketCodes())
+      .build());
+      logMsg("Rule : v1_6_privatelaw_circuit_judge_org_role");
+end;
+
+/*
  * PRIVATELAW "task-supervisor" Org role mapping.
+ * Made obsolete in DTSAM-1495 - rule will be disabled when PRIVATELAW_WA_3_0 is enabled.
+ * To be removed in DTSAM-1499.
  */
 rule "privatelaw_task_supervisor_org_role"
 when
   $f:  FeatureFlag(status && flagName == FeatureFlagEnum.PRIVATELAW_WA_1_0.getValue())
+  $f2: FeatureFlag(status == false && flagName == FeatureFlagEnum.PRIVATELAW_WA_3_0.getValue())
   $joh: JudicialOfficeHolder(office in ( "PRIVATELAW Designated Family Judge-Salaried"))
 then
    Map<String,JsonNode> attribute = new HashMap<>();
@@ -134,7 +248,7 @@ then
    attribute.put("jurisdiction", JacksonUtils.convertObjectIntoJsonNode("PRIVATELAW"));
    attribute.put("primaryLocation", JacksonUtils.convertObjectIntoJsonNode($joh.getPrimaryLocation()));
    attribute.put("region", JacksonUtils.convertObjectIntoJsonNode($joh.getRegionId()));
-   attribute.put("workTypes", JacksonUtils.convertObjectIntoJsonNode("routine_work,hearing_work,applications"));
+   attribute.put("WORK_TYPES", JacksonUtils.convertObjectIntoJsonNode("routine_work,hearing_work,applications"));
   insert(
       RoleAssignment.builder()
       .actorIdType(ActorIdType.IDAM)
@@ -154,11 +268,47 @@ then
 end;
 
 /*
+ * PRIVATELAW "task-supervisor" Org role mapping for v3.0.
+ */
+rule "v3_0_privatelaw_task_supervisor_org_role"
+when
+  $f:  FeatureFlag(status && flagName == FeatureFlagEnum.PRIVATELAW_WA_3_0.getValue())
+  $joh: JudicialOfficeHolder(office in ( Office.PrivateLaw.SENIOR_JUDGE_SALARIED))
+then
+   Map<String,JsonNode> attribute = new HashMap<>();
+   attribute.put(Attributes.Name.CONTRACT_TYPE, JacksonUtils.convertObjectIntoJsonNode(Attributes.ContractType.SALARIED));
+   attribute.put(Attributes.Name.JURISDICTION, JacksonUtils.convertObjectIntoJsonNode(Jurisdiction.PRIVATELAW.getName()));
+   attribute.put(Attributes.Name.PRIMARY_LOCATION, JacksonUtils.convertObjectIntoJsonNode($joh.getPrimaryLocation()));
+   attribute.put(Attributes.Name.REGION, JacksonUtils.convertObjectIntoJsonNode($joh.getRegionId()));
+   attribute.put(Attributes.Name.WORK_TYPES, JacksonUtils.convertObjectIntoJsonNode("routine_work,hearing_work,applications"));
+
+  insert(
+      RoleAssignment.builder()
+      .actorIdType(ActorIdType.IDAM)
+      .actorId($joh.getUserId())
+      .roleCategory(RoleCategory.JUDICIAL)
+      .roleType(RoleType.ORGANISATION)
+      .roleName(RoleName.TASK_SUPERVISOR)
+      .grantType(GrantType.STANDARD)
+      .classification(Classification.PUBLIC)
+      .readOnly(false)
+      .beginTime($joh.getBeginTime())
+      .endTime($joh.getEndTime() !=null ? $joh.getEndTime().plusDays(1):null)
+      .attributes(attribute)
+      .authorisations($joh.getTicketCodes())
+      .build());
+      logMsg("Rule : v3_0_privatelaw_task_supervisor_org_role");
+end;
+
+/*
  * PRIVATELAW "case-allocator" Org role mapping.
+ * Made obsolete in DTSAM-1495 - rule will be disabled when PRIVATELAW_WA_3_0 is enabled.
+ * To be removed in DTSAM-1499.
  */
 rule "privatelaw_case_allocator_org_role"
 when
   $f:  FeatureFlag(status && flagName == FeatureFlagEnum.PRIVATELAW_WA_1_0.getValue())
+  $f2: FeatureFlag(status == false && flagName == FeatureFlagEnum.PRIVATELAW_WA_3_0.getValue())
   $joh: JudicialOfficeHolder(office in ( "PRIVATELAW Designated Family Judge-Salaried"))
 then
    Map<String,JsonNode> attribute = new HashMap<>();
@@ -185,11 +335,46 @@ then
 end;
 
 /*
+ * PRIVATELAW "case-allocator" Org role mapping for v3.0.
+ */
+rule "v3_0_privatelaw_case_allocator_org_role"
+when
+  $f:  FeatureFlag(status && flagName == FeatureFlagEnum.PRIVATELAW_WA_1_0.getValue())
+  $joh: JudicialOfficeHolder(office in ( Office.PrivateLaw.SENIOR_JUDGE_SALARIED))
+then
+   Map<String,JsonNode> attribute = new HashMap<>();
+   attribute.put(Attributes.Name.CONTRACT_TYPE, JacksonUtils.convertObjectIntoJsonNode(Attributes.ContractType.SALARIED));
+   attribute.put(Attributes.Name.JURISDICTION, JacksonUtils.convertObjectIntoJsonNode(Jurisdiction.PRIVATELAW.getName()));
+   attribute.put(Attributes.Name.PRIMARY_LOCATION, JacksonUtils.convertObjectIntoJsonNode($joh.getPrimaryLocation()));
+   attribute.put(Attributes.Name.REGION, JacksonUtils.convertObjectIntoJsonNode($joh.getRegionId()));
+
+  insert(
+      RoleAssignment.builder()
+      .actorIdType(ActorIdType.IDAM)
+      .actorId($joh.getUserId())
+      .roleCategory(RoleCategory.JUDICIAL)
+      .roleType(RoleType.ORGANISATION)
+      .roleName(RoleName.CASE_ALLOCATOR)
+      .grantType(GrantType.STANDARD)
+      .classification(Classification.PUBLIC)
+      .readOnly(false)
+      .beginTime($joh.getBeginTime())
+      .endTime($joh.getEndTime() !=null ? $joh.getEndTime().plusDays(1):null)
+      .attributes(attribute)
+      .authorisations($joh.getTicketCodes())
+      .build());
+      logMsg("Rule : v3_0_privatelaw_case_allocator_org_role");
+end;
+
+/*
  * PRIVATELAW "specific-access-approver-judiciary" Org role mapping.
+ * Made obsolete in DTSAM-1495 - rule will be disabled when PRIVATELAW_WA_3_0 is enabled.
+ * To be removed in DTSAM-1499.
  */
 rule "privatelaw_specific_access_approver_judiciary_org_role"
 when
   $f:  FeatureFlag(status && flagName == FeatureFlagEnum.PRIVATELAW_WA_1_0.getValue())
+  $f2: FeatureFlag(status == false && flagName == FeatureFlagEnum.PRIVATELAW_WA_3_0.getValue())
   $joh: JudicialOfficeHolder(office in ( "PRIVATELAW Designated Family Judge-Salaried"))
 then
    Map<String,JsonNode> attribute = new HashMap<>();
@@ -197,7 +382,7 @@ then
    attribute.put("jurisdiction", JacksonUtils.convertObjectIntoJsonNode("PRIVATELAW"));
    attribute.put("primaryLocation", JacksonUtils.convertObjectIntoJsonNode($joh.getPrimaryLocation()));
    attribute.put("region", JacksonUtils.convertObjectIntoJsonNode($joh.getRegionId()));
-   attribute.put("workTypes", JacksonUtils.convertObjectIntoJsonNode("access_requests"));
+   attribute.put("WORK_TYPES", JacksonUtils.convertObjectIntoJsonNode("access_requests"));
   insert(
       RoleAssignment.builder()
       .actorIdType(ActorIdType.IDAM)
@@ -217,13 +402,48 @@ then
 end;
 
 /*
+ * PRIVATELAW "specific-access-approver-judiciary" Org role mapping for v3_0.
+ */
+rule "v3_0_privatelaw_specific_access_approver_judiciary_org_role"
+when
+  $f:  FeatureFlag(status && flagName == FeatureFlagEnum.PRIVATELAW_WA_3_0.getValue())
+  $joh: JudicialOfficeHolder(office in (Office.PrivateLaw.SENIOR_JUDGE_SALARIED))
+then
+   Map<String,JsonNode> attribute = new HashMap<>();
+   attribute.put(Attributes.Name.CONTRACT_TYPE, JacksonUtils.convertObjectIntoJsonNode(Attributes.ContractType.SALARIED));
+   attribute.put(Attributes.Name.JURISDICTION, JacksonUtils.convertObjectIntoJsonNode(Jurisdiction.PRIVATELAW.getName()));
+   attribute.put(Attributes.Name.PRIMARY_LOCATION, JacksonUtils.convertObjectIntoJsonNode($joh.getPrimaryLocation()));
+   attribute.put(Attributes.Name.REGION, JacksonUtils.convertObjectIntoJsonNode($joh.getRegionId()));
+   attribute.put(Attributes.Name.WORK_TYPES, JacksonUtils.convertObjectIntoJsonNode("access_requests"));
+  insert(
+      RoleAssignment.builder()
+      .actorIdType(ActorIdType.IDAM)
+      .actorId($joh.getUserId())
+      .roleCategory(RoleCategory.JUDICIAL)
+      .roleType(RoleType.ORGANISATION)
+      .roleName(RoleName.SPECIFIC_ACCESS_APPROVER_JUDICIARY)
+      .grantType(GrantType.STANDARD)
+      .classification(Classification.PUBLIC)
+      .readOnly(false)
+      .beginTime($joh.getBeginTime())
+      .endTime($joh.getEndTime() !=null ? $joh.getEndTime().plusDays(1):null)
+      .attributes(attribute)
+      .authorisations($joh.getTicketCodes())
+      .build());
+      logMsg("Rule : v3_0_privatelaw_specific_access_approver_judiciary_org_role");
+end;
+
+/*
  * PRIVATELAW "fee-paid-judge" Org role mapping for v1_8.
  * The fee-paid-judge not able to make booking outside of their CFT region - Private Law
  * see DTSAM-932
+ * Made obsolete in DTSAM-1495 - rule will be disabled when PRIVATELAW_WA_3_0 is enabled.
+ * To be removed in DTSAM-1499.
  */
 rule "v1_8_privatelaw_fee_paid_judge_org_role"
 when
   $f:  FeatureFlag(status && flagName == FeatureFlagEnum.PRIVATELAW_WA_1_8.getValue())
+  $f2: FeatureFlag(status == false && flagName == FeatureFlagEnum.PRIVATELAW_WA_3_0.getValue())
   $joh: JudicialOfficeHolder(office in ("PRIVATELAW Deputy Circuit Judge-Fee-Paid",
                                         "PRIVATELAW Circuit Judge (sitting in retirement)-Fee-Paid",
                                         "PRIVATELAW Deputy District Judge-Fee-Paid",
@@ -243,7 +463,7 @@ then
    attribute.put("contractType", JacksonUtils.convertObjectIntoJsonNode("Fee-Paid"));
    attribute.put("jurisdiction", JacksonUtils.convertObjectIntoJsonNode("PRIVATELAW"));
    attribute.put("primaryLocation", JacksonUtils.convertObjectIntoJsonNode($joh.getPrimaryLocation()));
-   attribute.put("workTypes", JacksonUtils.convertObjectIntoJsonNode("hearing_work,decision_making_work,applications,routine_work"));
+   attribute.put("WORK_TYPES", JacksonUtils.convertObjectIntoJsonNode("hearing_work,decision_making_work,applications,routine_work"));
    attribute.put("bookable", JacksonUtils.convertObjectIntoJsonNode("true"));
 
   insert(
@@ -265,11 +485,48 @@ then
 end;
 
 /*
+ * PRIVATELAW "fee-paid-judge" Org role mapping for v3_0.
+ */
+rule "v3_0_privatelaw_fee_paid_judge_org_role"
+when
+  $f:  FeatureFlag(status && flagName == FeatureFlagEnum.PRIVATELAW_WA_3_0.getValue())
+  $joh: JudicialOfficeHolder(office in (Office.PrivateLaw.DISTRICT_JUDGE_FEE_PAID,
+                                        Office.PrivateLaw.CIRCUIT_JUDGE_FEE_PAID,
+                                        Office.PrivateLaw.SENIOR_JUDGE_SALARIED))
+then
+   Map<String,JsonNode> attribute = new HashMap<>();
+   attribute.put(Attributes.Name.CONTRACT_TYPE, JacksonUtils.convertObjectIntoJsonNode(Attributes.ContractType.FEE_PAID));
+   attribute.put(Attributes.Name.JURISDICTION, JacksonUtils.convertObjectIntoJsonNode(Jurisdiction.PRIVATELAW.getName()));
+   attribute.put(Attributes.Name.PRIMARY_LOCATION, JacksonUtils.convertObjectIntoJsonNode($joh.getPrimaryLocation()));
+   attribute.put(Attributes.Name.WORK_TYPES, JacksonUtils.convertObjectIntoJsonNode("hearing_work,decision_making_work,applications,routine_work"));
+   attribute.put(Attributes.Name.BOOKABLE, JacksonUtils.convertObjectIntoJsonNode("true"));
+  insert(
+      RoleAssignment.builder()
+      .actorIdType(ActorIdType.IDAM)
+      .actorId($joh.getUserId())
+      .roleCategory(RoleCategory.JUDICIAL)
+      .roleType(RoleType.ORGANISATION)
+      .roleName(RoleName.FEE_PAID_JUDGE)
+      .grantType(GrantType.STANDARD)
+      .classification(Classification.PUBLIC)
+      .readOnly(false)
+      .beginTime($joh.getBeginTime())
+      .endTime($joh.getEndTime() !=null ? $joh.getEndTime().plusDays(1):null)
+      .attributes(attribute)
+      .authorisations($joh.getTicketCodes())
+      .build());
+      logMsg("Rule : v3_0_privatelaw_fee_paid_judge_org_role");
+end;
+
+/*
  * PRIVATELAW "hmcts-judiciary" Org role mapping.
+ * Made obsolete in DTSAM-1495 - rule will be disabled when PRIVATELAW_WA_3_0 is enabled.
+ * To be removed in DTSAM-1499.
  */
 rule "privatelaw_hmcts_judiciary_org_role"
 when
   $f:  FeatureFlag(status && flagName == FeatureFlagEnum.PRIVATELAW_WA_1_0.getValue())
+  $f2: FeatureFlag(status == false && flagName == FeatureFlagEnum.PRIVATELAW_WA_3_0.getValue())
 $joh: JudicialOfficeHolder(office in ("PRIVATELAW District Judge-Salaried", "PRIVATELAW Presiding Judge-Salaried",
                                       "PRIVATELAW Resident Judge-Salaried", "PRIVATELAW Designated Family Judge-Salaried",
                                       "PRIVATELAW Circuit Judge-Salaried", "PRIVATELAW High Court Judge-Salaried",
@@ -307,14 +564,50 @@ then
       logMsg("Rule : privatelaw_hmcts_judiciary_org_role");
 end;
 
+/* NBP TODO from below roles 8 DEC 2026
+ * PRIVATELAW "hmcts-judiciary" Org role mapping for v3_0.
+ */
+rule "v3_0_privatelaw_hmcts_judiciary_org_role"
+when
+  $f:  FeatureFlag(status && flagName == FeatureFlagEnum.PRIVATELAW_WA_3_0.getValue())
+$joh: JudicialOfficeHolder(office in ( Office.PrivateLaw.DISTRICT_JUDGE_SALARIED,
+                                       Office.PrivateLaw.CIRCUIT_JUDGE_SALARIED,
+                                       Office.PrivateLaw.DISTRICT_JUDGE_FEE_PAID,
+                                       Office.PrivateLaw.CIRCUIT_JUDGE_FEE_PAID,
+                                       Office.PrivateLaw.SENIOR_JUDGE_SALARIED,
+                                       //TODO DO WE NEED THIS
+                                      Office.PrivateLaw.TRIBUNAL_JUDGE_FEE_PAID
+                                     ))
+then
+   Map<String,JsonNode> attribute = new HashMap<>();
+  insert(
+      RoleAssignment.builder()
+      .actorIdType(ActorIdType.IDAM)
+      .actorId($joh.getUserId())
+      .roleCategory(RoleCategory.JUDICIAL)
+      .roleType(RoleType.ORGANISATION)
+      .roleName(RoleName.HMCTS_JUDICIARY)
+      .grantType(GrantType.BASIC)
+      .classification(Classification.PRIVATE)
+      .readOnly(true)
+      .beginTime($joh.getBeginTime())
+      .endTime($joh.getEndTime() !=null ? $joh.getEndTime().plusDays(1):null)
+      .attributes(attribute)
+      .build());
+      logMsg("Rule : v3_0_privatelaw_hmcts_judiciary_org_role");
+end;
+
 /*
  * PRIVATELAW "circuit-judge" org role can be created by any existing judicial office holder having
  * "PRIVATELAW Deputy Circuit Judge-Fee-Paid" business role.
  * for v1_6
+ * Made obsolete in DTSAM-1495 - rule will be disabled when PRIVATELAW_WA_3_0 is enabled.
+ * To be removed in DTSAM-1499.
  */
 rule "v1_6_privatelaw_circuit_judge_org_role_for_fee_paid_judge"
 when
   $f:  FeatureFlag(status && flagName == FeatureFlagEnum.PRIVATELAW_WA_1_6.getValue())
+  $f2: FeatureFlag(status == false && flagName == FeatureFlagEnum.PRIVATELAW_WA_3_0.getValue())
   $joh: JudicialOfficeHolder(office in ("PRIVATELAW Deputy Circuit Judge-Fee-Paid",
                             "PRIVATELAW Circuit Judge (sitting in retirement)-Fee-Paid"))
   $bk: JudicialBooking(userId == $joh.userId)
@@ -326,7 +619,7 @@ then
    attribute.put("baseLocation", JacksonUtils.convertObjectIntoJsonNode($bk.getLocationId()));
    attribute.put("region", JacksonUtils.convertObjectIntoJsonNode($bk.getRegionId()));
    attribute.put("contractType", JacksonUtils.convertObjectIntoJsonNode("Fee-Paid"));
-   attribute.put("workTypes", JacksonUtils.convertObjectIntoJsonNode("hearing_work,decision_making_work,applications,routine_work"));
+   attribute.put("WORK_TYPES", JacksonUtils.convertObjectIntoJsonNode("hearing_work,decision_making_work,applications,routine_work"));
 
   insert(
       RoleAssignment.builder()
@@ -347,12 +640,53 @@ then
 end;
 
 /*
+ * PRIVATELAW "circuit-judge" org role can be created by any existing judicial office holder having
+ * "PRIVATELAW Deputy Circuit Judge-Fee-Paid" business role.
+ * for v3_0
+ */
+rule "v3_0_privatelaw_circuit_judge_org_role_for_fee_paid_judge"
+when
+  $f:  FeatureFlag(status && flagName == FeatureFlagEnum.PRIVATELAW_WA_3_0.getValue())
+  $joh: JudicialOfficeHolder(office in (Office.PrivateLaw.CIRCUIT_JUDGE_FEE_PAID))
+  $bk: JudicialBooking(userId == $joh.userId)
+then
+   Map<String,JsonNode> attribute = new HashMap<>();
+   attribute.put(Attributes.Name.CONTRACT_TYPE, JacksonUtils.convertObjectIntoJsonNode(Attributes.ContractType.FEE_PAID));
+   attribute.put(Attributes.Name.JURISDICTION, JacksonUtils.convertObjectIntoJsonNode(Jurisdiction.PRIVATELAW.getName()));
+   attribute.put(Attributes.Name.BASE_LOCATION, JacksonUtils.convertObjectIntoJsonNode($bk.getLocationId()));
+   attribute.put(Attributes.Name.PRIMARY_LOCATION, JacksonUtils.convertObjectIntoJsonNode($bk.getLocationId() != null ?
+                                                         $bk.getLocationId():$joh.getPrimaryLocation()));
+   attribute.put(Attributes.Name.REGION, JacksonUtils.convertObjectIntoJsonNode($bk.getRegionId()));
+   attribute.put(Attributes.Name.WORK_TYPES, JacksonUtils.convertObjectIntoJsonNode("hearing_work,decision_making_work,applications,routine_work"));
+
+  insert(
+      RoleAssignment.builder()
+      .actorIdType(ActorIdType.IDAM)
+      .actorId($joh.getUserId())
+      .roleCategory(RoleCategory.JUDICIAL)
+      .roleType(RoleType.ORGANISATION)
+      .roleName(RoleName.CIRCUIT_JUDGE)
+      .grantType(GrantType.STANDARD)
+      .classification(Classification.PUBLIC)
+      .readOnly(false)
+      .beginTime($bk.getBeginTime())
+      .endTime($bk.getEndTime())
+      .attributes(attribute)
+      .authorisations($joh.getTicketCodes())
+      .build());
+      logMsg("Rule : v3_0_privatelaw_circuit_judge_org_role_for_fee_paid_judge");
+end;
+
+/*
  * PRIVATELAW "judge" org role can be created by any existing judicial office holder having
  * "PRIVATELAW Deputy Judge-Fee-Paid, PRIVATELAW Recorder-Fee-Paid,PRIVATELAW Deputy District Judge - Sitting in Retirement-Fee-Paid" business role.
+ * Made obsolete in DTSAM-1495 - rule will be disabled when PRIVATELAW_WA_3_0 is enabled.
+ * To be removed in DTSAM-1499.
  */
 rule "v1_6_privatelaw_judge_org_role_for_fee_paid_judge"
 when
   $f:  FeatureFlag(status && flagName == FeatureFlagEnum.PRIVATELAW_WA_1_6.getValue())
+  $f2: FeatureFlag(status == false && flagName == FeatureFlagEnum.PRIVATELAW_WA_3_0.getValue())
   $joh: JudicialOfficeHolder(office in ("PRIVATELAW Deputy District Judge-Fee-Paid",
                                         "PRIVATELAW Recorder-Fee-Paid",
                                         "PRIVATELAW Deputy District Judge - Sitting in Retirement-Fee-Paid",
@@ -375,7 +709,7 @@ then
    attribute.put("baseLocation", JacksonUtils.convertObjectIntoJsonNode($bk.getLocationId()));
    attribute.put("region", JacksonUtils.convertObjectIntoJsonNode($bk.getRegionId()));
    attribute.put("contractType", JacksonUtils.convertObjectIntoJsonNode("Fee-Paid"));
-   attribute.put("workTypes", JacksonUtils.convertObjectIntoJsonNode("hearing_work,decision_making_work,applications,routine_work"));
+   attribute.put("WORK_TYPES", JacksonUtils.convertObjectIntoJsonNode("hearing_work,decision_making_work,applications,routine_work"));
    
   insert(
       RoleAssignment.builder()
@@ -395,12 +729,54 @@ then
       logMsg("Rule : v1_6_privatelaw_judge_org_role_for_fee_paid_judge");
 end;
 
+
+/*
+ * PRIVATELAW "judge" org role can be created by any existing judicial office holder having
+ * "PRIVATELAW Deputy Judge-Fee-Paid, PRIVATELAW Recorder-Fee-Paid,PRIVATELAW Deputy District Judge - Sitting in Retirement-Fee-Paid" business role.
+ * for v3_0
+ */
+rule "v3_0_privatelaw_judge_org_role_for_fee_paid_judge"
+when
+  $f:  FeatureFlag(status && flagName == FeatureFlagEnum.PRIVATELAW_WA_3_0.getValue())
+  $joh: JudicialOfficeHolder(office in (Office.PrivateLaw.DISTRICT_JUDGE_FEE_PAID,
+                                        Office.PrivateLaw.CIRCUIT_JUDGE_FEE_PAID))
+  $bk: JudicialBooking(userId == $joh.userId)
+then
+   Map<String,JsonNode> attribute = new HashMap<>();
+   attribute.put(Attributes.Name.CONTRACT_TYPE, JacksonUtils.convertObjectIntoJsonNode(Attributes.ContractType.FEE_PAID));
+   attribute.put(Attributes.Name.JURISDICTION, JacksonUtils.convertObjectIntoJsonNode(Jurisdiction.PRIVATELAW.getName()));
+   attribute.put(Attributes.Name.BASE_LOCATION, JacksonUtils.convertObjectIntoJsonNode($bk.getLocationId()));
+   attribute.put(Attributes.Name.PRIMARY_LOCATION, JacksonUtils.convertObjectIntoJsonNode($bk.getLocationId() != null ?
+                                                         $bk.getLocationId():$joh.getPrimaryLocation()));
+   attribute.put(Attributes.Name.REGION, JacksonUtils.convertObjectIntoJsonNode($bk.getRegionId()));
+   attribute.put(Attributes.Name.WORK_TYPES, JacksonUtils.convertObjectIntoJsonNode("hearing_work,decision_making_work,applications,routine_work"));
+  insert(
+      RoleAssignment.builder()
+      .actorIdType(ActorIdType.IDAM)
+      .actorId($joh.getUserId())
+      .roleCategory(RoleCategory.JUDICIAL)
+      .roleType(RoleType.ORGANISATION)
+      .roleName(RoleName.JUDGE)
+      .grantType(GrantType.STANDARD)
+      .classification(Classification.PUBLIC)
+      .readOnly(false)
+      .beginTime($bk.getBeginTime())
+      .endTime($bk.getEndTime())
+      .attributes(attribute)
+      .authorisations($joh.getTicketCodes())
+      .build());
+      logMsg("Rule : v3_0_privatelaw_judge_org_role_for_fee_paid_judge");
+end;
+
 /*
  * PRIVATELAW "magistrate" Org role mapping for v1_6.
+ * Made obsolete in DTSAM-1495 - rule will be disabled when PRIVATELAW_WA_3_0 is enabled.
+ * To be removed in DTSAM-1499.
  */
 rule "v1_6_privatelaw_magistrate_org_role"
 when
   $f:  FeatureFlag(status && flagName == FeatureFlagEnum.PRIVATELAW_WA_1_6.getValue())
+  $f2: FeatureFlag(status == false && flagName == FeatureFlagEnum.PRIVATELAW_WA_3_0.getValue())
   $joh: JudicialOfficeHolder(office in ("PRIVATELAW Magistrates-Voluntary"))
 then
    Map<String,JsonNode> attribute = new HashMap<>();
@@ -408,7 +784,7 @@ then
    attribute.put("jurisdiction", JacksonUtils.convertObjectIntoJsonNode("PRIVATELAW"));
    attribute.put("primaryLocation", JacksonUtils.convertObjectIntoJsonNode($joh.getPrimaryLocation()));
    attribute.put("region", JacksonUtils.convertObjectIntoJsonNode($joh.getRegionId()));
-   attribute.put("workTypes", JacksonUtils.convertObjectIntoJsonNode("hearing_work,applications,routine_work"));
+   attribute.put("WORK_TYPES", JacksonUtils.convertObjectIntoJsonNode("hearing_work,applications,routine_work"));
   insert(
       RoleAssignment.builder()
       .actorIdType(ActorIdType.IDAM)
@@ -428,12 +804,48 @@ then
 end;
 
 /*
+ * PRIVATELAW "magistrate" Org role mapping for v3_0.
+ */
+rule "v3_0_privatelaw_magistrate_org_role"
+when
+  $f:  FeatureFlag(status && flagName == FeatureFlagEnum.PRIVATELAW_WA_3_0.getValue())
+  $joh: JudicialOfficeHolder(office in ("PRIVATELAW Magistrates-Voluntary"))
+then
+   Map<String,JsonNode> attribute = new HashMap<>();
+   attribute.put(Attributes.Name.CONTRACT_TYPE, JacksonUtils.convertObjectIntoJsonNode(Attributes.ContractType.VOLUNTARY));
+   attribute.put(Attributes.Name.JURISDICTION, JacksonUtils.convertObjectIntoJsonNode(Jurisdiction.PRIVATELAW.getName()));
+   attribute.put(Attributes.Name.PRIMARY_LOCATION, JacksonUtils.convertObjectIntoJsonNode($joh.getPrimaryLocation()));
+   attribute.put(Attributes.Name.REGION, JacksonUtils.convertObjectIntoJsonNode($joh.getRegionId()));
+   attribute.put(Attributes.Name.WORK_TYPES, JacksonUtils.convertObjectIntoJsonNode("hearing_work,applications,routine_work"));
+
+  insert(
+      RoleAssignment.builder()
+      .actorIdType(ActorIdType.IDAM)
+      .actorId($joh.getUserId())
+      .roleCategory(RoleCategory.JUDICIAL)
+      .roleType(RoleType.ORGANISATION)
+      .roleName(RoleName.MAGISTRATE)
+      .grantType(GrantType.STANDARD)
+      .classification(Classification.PUBLIC)
+      .readOnly(false)
+      .beginTime($joh.getBeginTime())
+      .endTime($joh.getEndTime() !=null ? $joh.getEndTime().plusDays(1):null)
+      .attributes(attribute)
+      .authorisations($joh.getTicketCodes())
+      .build());
+      logMsg("Rule : v3_0_privatelaw_magistrate_org_role");
+end;
+
+/*
  * PRIVATELAW "fl401_judge" org role can be created by any existing judicial office holder having
  * "PRIVATELAW FL401-Judge–Fee-Paid" business role.
+ * Made obsolete in DTSAM-1495 - rule will be disabled when PRIVATELAW_WA_3_0 is enabled.
+ * To be removed in DTSAM-1499.
  */
 rule "v1_7_privatelaw_fl401_judge_fee_paid_judge"
 when
   $f:  FeatureFlag(status && flagName == FeatureFlagEnum.PRIVATELAW_WA_1_7.getValue())
+  $f2: FeatureFlag(status == false && flagName == FeatureFlagEnum.PRIVATELAW_WA_3_0.getValue())
   $joh: JudicialOfficeHolder(office == "PRIVATELAW FL401-Judge–Fee-Paid")
   $bk: JudicialBooking(userId == $joh.userId)
 then
@@ -442,9 +854,9 @@ then
    attribute.put("primaryLocation", JacksonUtils.convertObjectIntoJsonNode($bk.getLocationId() != null ?
       $bk.getLocationId():$joh.getPrimaryLocation()));
    attribute.put("baseLocation", JacksonUtils.convertObjectIntoJsonNode($bk.getLocationId()));
-   attribute.put("region", JacksonUtils.convertObjectIntoJsonNode($bk.getRegionId()));
+   attribute.put("region", JacksonUtils.convertObjectIntoJsonNode($joh.getRegionId()));
    attribute.put("contractType", JacksonUtils.convertObjectIntoJsonNode("Fee-Paid"));
-   attribute.put("workTypes", JacksonUtils.convertObjectIntoJsonNode("hearing_work,decision_making_work,applications,routine_work"));
+   attribute.put("WORK_TYPES", JacksonUtils.convertObjectIntoJsonNode("hearing_work,decision_making_work,applications,routine_work"));
 
   insert(
       RoleAssignment.builder()
@@ -467,10 +879,51 @@ end;
 /*
  * PRIVATELAW "fl401_judge" org role can be created by any existing judicial office holder having
  * "PRIVATELAW FL401-Judge–Salaried" business role.
+ * for v3_0
+ */
+rule "v3_0_privatelaw_fl401_judge_fee_paid_judge"
+when
+  $f:  FeatureFlag(status && flagName == FeatureFlagEnum.PRIVATELAW_WA_3_0.getValue())
+  $joh: JudicialOfficeHolder(office == "PRIVATELAW FL401-Judge–Salaried")
+  $bk: JudicialBooking(userId == $joh.userId)
+then
+   Map<String,JsonNode> attribute = new HashMap<>();
+   attribute.put(Attributes.Name.CONTRACT_TYPE, JacksonUtils.convertObjectIntoJsonNode(Attributes.ContractType.FEE_PAID));
+   attribute.put(Attributes.Name.JURISDICTION, JacksonUtils.convertObjectIntoJsonNode(Jurisdiction.PRIVATELAW.getName()));
+   attribute.put(Attributes.Name.PRIMARY_LOCATION, JacksonUtils.convertObjectIntoJsonNode($bk.getLocationId() != null ?
+                                                            $bk.getLocationId():$joh.getPrimaryLocation()));
+   attribute.put(Attributes.Name.BASE_LOCATION, JacksonUtils.convertObjectIntoJsonNode($bk.getLocationId()));
+   attribute.put(Attributes.Name.REGION, JacksonUtils.convertObjectIntoJsonNode($joh.getRegionId()));
+   attribute.put(Attributes.Name.WORK_TYPES, JacksonUtils.convertObjectIntoJsonNode("hearing_work,decision_making_work,applications,routine_work"));
+
+  insert(
+      RoleAssignment.builder()
+      .actorIdType(ActorIdType.IDAM)
+      .actorId($joh.getUserId())
+      .roleCategory(RoleCategory.JUDICIAL)
+      .roleType(RoleType.ORGANISATION)
+      .roleName(RoleName.FL401_JUDGE)
+      .grantType(GrantType.STANDARD)
+      .classification(Classification.PUBLIC)
+      .readOnly(false)
+      .beginTime($joh.getBeginTime())
+      .endTime($joh.getEndTime() !=null ? $joh.getEndTime().plusDays(1):null)
+      .attributes(attribute)
+      .authorisations($joh.getTicketCodes())
+      .build());
+      logMsg("Rule : v3_0_privatelaw_fl401_judge_fee_paid_judge");
+end;
+
+/*
+ * PRIVATELAW "fl401_judge" org role can be created by any existing judicial office holder having
+ * "PRIVATELAW FL401-Judge–Salaried" business role.
+ * Made obsolete in DTSAM-1495 - rule will be disabled when PRIVATELAW_WA_3_0 is enabled.
+ * To be removed in DTSAM-1499.
  */
 rule "v1_7_privatelaw_fl401_judge_salaried_judge"
 when
   $f:  FeatureFlag(status && flagName == FeatureFlagEnum.PRIVATELAW_WA_1_7.getValue())
+  $f2: FeatureFlag(status == false && flagName == FeatureFlagEnum.PRIVATELAW_WA_3_0.getValue())
   $joh: JudicialOfficeHolder(office == "PRIVATELAW FL401-Judge–Salaried")
 then
    Map<String,JsonNode> attribute = new HashMap<>();
@@ -495,4 +948,114 @@ then
       .authorisations($joh.getTicketCodes())
       .build());
       logMsg("Rule : v1_7_privatelaw_fl401_judge_salaried_judge");
+end;
+
+/*
+ * PRIVATELAW "fl401_judge" org role can be created by any existing judicial office holder having
+ * "PRIVATELAW FL401-Judge–Salaried" business role for v 3_0.
+ */
+rule "v3_0_privatelaw_fl401_judge_salaried_judge"
+when
+  $f:  FeatureFlag(status && flagName == FeatureFlagEnum.PRIVATELAW_WA_3_0.getValue())
+  $joh: JudicialOfficeHolder(office == "PRIVATELAW FL401-Judge–Salaried")
+then
+   Map<String,JsonNode> attribute = new HashMap<>();
+   attribute.put(Attributes.Name.CONTRACT_TYPE, JacksonUtils.convertObjectIntoJsonNode(Attributes.ContractType.SALARIED));
+   attribute.put(Attributes.Name.JURISDICTION, JacksonUtils.convertObjectIntoJsonNode(Jurisdiction.PRIVATELAW.getName()));
+   attribute.put(Attributes.Name.PRIMARY_LOCATION, JacksonUtils.convertObjectIntoJsonNode($joh.getPrimaryLocation()));
+   attribute.put(Attributes.Name.REGION, JacksonUtils.convertObjectIntoJsonNode($joh.getRegionId()));
+   attribute.put(Attributes.Name.WORK_TYPES, JacksonUtils.convertObjectIntoJsonNode("hearing_work,decision_making_work,applications,routine_work"));
+
+  insert(
+      RoleAssignment.builder()
+      .actorIdType(ActorIdType.IDAM)
+      .actorId($joh.getUserId())
+      .roleCategory(RoleCategory.JUDICIAL)
+      .roleType(RoleType.ORGANISATION)
+      .roleName(RoleName.FL401_JUDGE)
+      .grantType(GrantType.STANDARD)
+      .classification(Classification.PUBLIC)
+      .readOnly(false)
+      .beginTime($joh.getBeginTime())
+      .endTime($joh.getEndTime() !=null ? $joh.getEndTime().plusDays(1):null)
+      .attributes(attribute)
+      .authorisations($joh.getTicketCodes())
+      .build());
+      logMsg("Rule : v3_0_privatelaw_fl401_judge_salaried_judge");
+end;
+
+//district-judge salaried
+/*
+ * PRIVATELAW "judge" Org role mapping for v3.0.
+ */
+rule "v3_0_privatelaw_district_judge_org_role"
+when
+  $f:  FeatureFlag(status && flagName == FeatureFlagEnum.PRIVATELAW_WA_3_0.getValue())
+  $joh: JudicialOfficeHolder(office in ( Office.PrivateLaw.DISTRICT_JUDGE_SALARIED,
+                                         "PRIVATELAW Presiding Judge-Salaried",
+                                         "PRIVATELAW Resident Judge-Salaried",
+                                         "PRIVATELAW Designated Family Judge-Salaried",
+                                         "PRIVATELAW District Judge (MC)-Salaried",
+                                         Office.PrivateLaw.CIRCUIT_JUDGE_SALARIED,
+                                         "PRIVATELAW High Court Judge-Salaried"))
+then
+   Map<String,JsonNode> attribute = new HashMap<>();
+   attribute.put(Attributes.Name.CONTRACT_TYPE, JacksonUtils.convertObjectIntoJsonNode(Attributes.ContractType.SALARIED));
+   attribute.put(Attributes.Name.JURISDICTION, JacksonUtils.convertObjectIntoJsonNode(Jurisdiction.PRIVATELAW.getName()));
+   attribute.put(Attributes.Name.PRIMARY_LOCATION, JacksonUtils.convertObjectIntoJsonNode($joh.getPrimaryLocation()));
+   attribute.put(Attributes.Name.REGION, JacksonUtils.convertObjectIntoJsonNode($joh.getRegionId()));
+  insert(
+      RoleAssignment.builder()
+      .actorIdType(ActorIdType.IDAM)
+      .actorId($joh.getUserId())
+      .roleCategory(RoleCategory.JUDICIAL)
+      .roleType(RoleType.ORGANISATION)
+      .roleName(RoleName.DISTRICT_JUDGE)
+      .grantType(GrantType.STANDARD)
+      .classification(Classification.PUBLIC)
+      .readOnly(false)
+      .beginTime($joh.getBeginTime())
+      .endTime($joh.getEndTime() !=null ? $joh.getEndTime().plusDays(1):null)
+      .attributes(attribute)
+      .authorisations($joh.getTicketCodes())
+      .build());
+      logMsg("Rule : v3_0_privatelaw_district_judge_org_role");
+end;
+
+//district-judge fee-paid
+/*
+ * PRIVATELAW "judge" org role can be created by any existing judicial office holder having
+ * "PRIVATELAW Deputy Judge-Fee-Paid, PRIVATELAW Recorder-Fee-Paid,PRIVATELAW Deputy District Judge - Sitting in Retirement-Fee-Paid" business role.
+ * for v3_0
+ */
+rule "v3_0_privatelaw_district_judge_org_role_for_fee_paid_judge"
+when
+  $f:  FeatureFlag(status && flagName == FeatureFlagEnum.PRIVATELAW_WA_3_0.getValue())
+  $joh: JudicialOfficeHolder(office in (Office.PrivateLaw.DISTRICT_JUDGE_SALARIED,
+                                        Office.PrivateLaw.DISTRICT_JUDGE_FEE_PAID))
+  $bk: JudicialBooking(userId == $joh.userId)
+then
+   Map<String,JsonNode> attribute = new HashMap<>();
+   attribute.put(Attributes.Name.CONTRACT_TYPE, JacksonUtils.convertObjectIntoJsonNode(Attributes.ContractType.FEE_PAID));
+   attribute.put(Attributes.Name.JURISDICTION, JacksonUtils.convertObjectIntoJsonNode(Jurisdiction.PRIVATELAW.getName()));
+   attribute.put(Attributes.Name.BASE_LOCATION, JacksonUtils.convertObjectIntoJsonNode($bk.getLocationId()));
+   attribute.put(Attributes.Name.PRIMARY_LOCATION, JacksonUtils.convertObjectIntoJsonNode($bk.getLocationId() != null ?
+                                                         $bk.getLocationId():$joh.getPrimaryLocation()));
+   attribute.put(Attributes.Name.REGION, JacksonUtils.convertObjectIntoJsonNode($bk.getRegionId()));
+  insert(
+      RoleAssignment.builder()
+      .actorIdType(ActorIdType.IDAM)
+      .actorId($joh.getUserId())
+      .roleCategory(RoleCategory.JUDICIAL)
+      .roleType(RoleType.ORGANISATION)
+      .roleName(RoleName.DISTRICT_JUDGE)
+      .grantType(GrantType.STANDARD)
+      .classification(Classification.PUBLIC)
+      .readOnly(false)
+      .beginTime($bk.getBeginTime())
+      .endTime($bk.getEndTime())
+      .attributes(attribute)
+      .authorisations($joh.getTicketCodes())
+      .build());
+      logMsg("Rule : v3_0_privatelaw_district_judge_org_role_for_fee_paid_judge");
 end;
