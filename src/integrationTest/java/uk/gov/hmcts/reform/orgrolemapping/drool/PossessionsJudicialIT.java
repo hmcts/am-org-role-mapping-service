@@ -1,6 +1,5 @@
 package uk.gov.hmcts.reform.orgrolemapping.drool;
 
-import uk.gov.hmcts.reform.orgrolemapping.domain.model.DroolJudicialTestArgumentOverrides;
 import uk.gov.hmcts.reform.orgrolemapping.domain.model.DroolJudicialTestArguments;
 import uk.gov.hmcts.reform.orgrolemapping.domain.model.enums.FeatureFlagEnum;
 import uk.gov.hmcts.reform.orgrolemapping.helper.DroolJudicialTestArgumentsHelper;
@@ -8,12 +7,10 @@ import uk.gov.hmcts.reform.orgrolemapping.helper.DroolJudicialTestArgumentsHelpe
 import java.util.ArrayList;
 import java.util.List;
 
-import static uk.gov.hmcts.reform.orgrolemapping.drool.BaseDroolTestIntegration.EMPTY_ROLE_ASSIGNMENT_TEMPLATE;
 import static uk.gov.hmcts.reform.orgrolemapping.helper.DroolJudicialTestArgumentsHelper.adjustTestArguments;
 import static uk.gov.hmcts.reform.orgrolemapping.helper.DroolJudicialTestArgumentsHelper.cloneListOfTestArgumentsForMultiRegion;
 import static uk.gov.hmcts.reform.orgrolemapping.helper.DroolJudicialTestArgumentsHelper.generateStandardFeePaidTestArguments;
 import static uk.gov.hmcts.reform.orgrolemapping.helper.DroolJudicialTestArgumentsHelper.generateStandardSalariedTestArguments;
-import static uk.gov.hmcts.reform.orgrolemapping.helper.DroolJudicialTestArgumentsHelper.overrideTestArguments;
 import static uk.gov.hmcts.reform.orgrolemapping.helper.TestScenarioIntegrationHelper.REGION_01_LONDON;
 import static uk.gov.hmcts.reform.orgrolemapping.helper.TestScenarioIntegrationHelper.REGION_02_MIDLANDS;
 import static uk.gov.hmcts.reform.orgrolemapping.helper.TestScenarioIntegrationHelper.REGION_05_SOUTH_EAST;
@@ -204,7 +201,7 @@ public class PossessionsJudicialIT {
         );
 
         // FlagOff Tests
-        arguments.addAll(flagOffTestsPossessionsWa10(arguments));
+        arguments.addAll(flagOffTestsPossessionsWa12(arguments));
 
         // adjust test arguments ready for use
         return adjustTestArguments(arguments, "Possessions");
@@ -238,23 +235,14 @@ public class PossessionsJudicialIT {
     }
 
 
-    private static List<DroolJudicialTestArguments> flagOffTestsPossessionsWa10(
-        List<DroolJudicialTestArguments> inputArguments
+    private static List<DroolJudicialTestArguments> flagOffTestsPossessionsWa12(
+            List<DroolJudicialTestArguments> inputArguments
     ) {
-        List<DroolJudicialTestArgumentOverrides> testOverrides = new ArrayList<>();
-        FeatureFlagEnum flag = FeatureFlagEnum.POSSESSIONS_WA_1_0;
-
-        // override everything with Empty template as Possessions not supported with this flag off
-        testOverrides.add(DroolJudicialTestArgumentOverrides.builder()
-            .overrideDescription("Possessions_not_supported_without_flag")
-            .overrideRasRequestFileNameWithoutBooking(EMPTY_ROLE_ASSIGNMENT_TEMPLATE)
-            .overrideRasRequestFileNameWithBooking(EMPTY_ROLE_ASSIGNMENT_TEMPLATE)
-            .overrideAdditionalRoleExpiredFallbackFileName(EMPTY_ROLE_ASSIGNMENT_TEMPLATE)
-            .overrideTurnOffFlags(List.of(flag))
-            .build()
+        return DroolJudicialTestArgumentsHelper.generateFlagOffTestArgumentsWithOutputFolder(
+            inputArguments,
+            "Possessions_WA_1_2_flag_off",
+            "FlagOff_POSSESSIONS_WA_1_2",
+            FeatureFlagEnum.POSSESSIONS_WA_1_2
         );
-
-        return overrideTestArguments(inputArguments, testOverrides);
     }
-
 }
