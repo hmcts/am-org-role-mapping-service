@@ -12,6 +12,7 @@ import uk.gov.hmcts.reform.orgrolemapping.domain.model.irm.IdamRoleDataRole;
 import uk.gov.hmcts.reform.orgrolemapping.util.irm.IdamRoleDataJsonBConverter;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
@@ -69,9 +70,9 @@ class IdamRoleMappingServiceTest {
         // GIVEN
         Map<String, IdamRoleData> idamRoleList = new HashMap<>();
         idamRoleList.put(USERS[0], buildIdamRoleData(EMAILS[0],
-                List.of(buildIdamRoleDataRole(ROLES[0]), buildIdamRoleDataRole(ROLES[1]))));
+                new String[] {ROLES[0], ROLES[1]}));
         idamRoleList.put(USERS[1], buildIdamRoleData(EMAILS[1],
-                List.of(buildIdamRoleDataRole(ROLES[2]))));
+                new String[] {ROLES[2]}));
         LocalDateTime startTime = LocalDateTime.now();
 
         // WHEN
@@ -94,7 +95,6 @@ class IdamRoleMappingServiceTest {
         assertEquals(noRowsExpected, dataCaptor.getAllValues().size());
         dataCaptor.getAllValues().forEach(data ->
             assertIdamRoleData(idamRoleDataJsonBConverter.convertToEntityAttribute(data)));
-
     }
 
     private void assertLastUpdated(LocalDateTime startTime, Integer noRowsExpected) {
@@ -114,15 +114,16 @@ class IdamRoleMappingServiceTest {
         );
     }
 
-    private IdamRoleData buildIdamRoleData(String email, List<IdamRoleDataRole> roles) {
+    private IdamRoleData buildIdamRoleData(String email, String[] roles) {
+        List<IdamRoleDataRole> idamRoles = new ArrayList<>();
+        Arrays.asList(roles).forEach(role -> idamRoles.add(buildIdamRoleDataRole(role)));
         return IdamRoleData.builder()
                 .emailId(email)
                 .activeFlag("Y")
                 .deletedFlag("N")
-                .roles(roles)
-                .build();
+                .roles(idamRoles).build();
     }
-
+    
     private IdamRoleDataRole buildIdamRoleDataRole(String role) {
         return IdamRoleDataRole.builder()
                 .roleName(role)

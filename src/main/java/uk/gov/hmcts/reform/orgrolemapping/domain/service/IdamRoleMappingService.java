@@ -19,8 +19,8 @@ import java.util.Map;
 @Slf4j
 public class IdamRoleMappingService {
 
-    private IdamRoleManagementQueueRepository idamRoleManagementQueueRepository;
-    private IdamRoleDataJsonBConverter idamRoleDataJsonBConverter;
+    private final IdamRoleManagementQueueRepository idamRoleManagementQueueRepository;
+    private final IdamRoleDataJsonBConverter idamRoleDataJsonBConverter;
     private Boolean idamRoleManagementJudicialEnabled;
     private Boolean idamRoleManagementCaseworkerEnabled;
 
