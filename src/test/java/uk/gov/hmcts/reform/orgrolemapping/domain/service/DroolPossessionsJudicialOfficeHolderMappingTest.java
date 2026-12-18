@@ -135,7 +135,7 @@ class DroolPossessionsJudicialOfficeHolderMappingTest extends DroolBase {
     @ParameterizedTest
     @MethodSource("circuitJudgeSalaried")
     void verifyCircuitJudgeSalariedAndSptwRoles(AppointmentEnum appointment, AdditionalRoleEnum assignedRoles) {
-        String expectedRoleNames = "hmcts-judiciary,judge,circuit-judge";
+        String expectedRoleNames = "hmcts-judiciary,judge,circuit-judge,hearing-viewer";
         runSalariedTestsForSalariedAndSptw(appointment, assignedRoles, expectedRoleNames, "1", true);
         runSalariedTestsForSalariedAndSptw(appointment, assignedRoles, expectedRoleNames, "5", true);
         runSalariedTestsForSalariedAndSptw(appointment, assignedRoles, expectedRoleNames, "2", false);
@@ -145,8 +145,8 @@ class DroolPossessionsJudicialOfficeHolderMappingTest extends DroolBase {
     @EnumSource(value = Appointment.class, names = {"CIRCUIT_JUDGE", "CIRCUIT_JUDGE_SITTING_IN_RETIREMENT",
         "DEPUTY_CIRCUIT_JUDGE" })
     void verifyCircuitJudgeFeePaidRoles(AppointmentEnum appointment) {
-        String expectedRoleNamesWithBooking = "hmcts-judiciary,fee-paid-judge,judge,circuit-judge";
-        String expectedRoleNamesWithOutBooking = "hmcts-judiciary,fee-paid-judge";
+        String expectedRoleNamesWithBooking = "hmcts-judiciary,fee-paid-judge,judge,circuit-judge,hearing-viewer";
+        String expectedRoleNamesWithOutBooking = "hmcts-judiciary,fee-paid-judge,hearing-viewer";
         shouldReturnFeePaidRolesFromJudicialAccessProfile(appointment, true, expectedRoleNamesWithBooking);
         shouldReturnFeePaidRolesFromJudicialAccessProfile(appointment, false, expectedRoleNamesWithOutBooking);
     }
@@ -155,7 +155,7 @@ class DroolPossessionsJudicialOfficeHolderMappingTest extends DroolBase {
     @MethodSource("leadershipJudgeSalaried")
     void verifyLeadershipJudgeSalariedAndSptwRoles(AppointmentEnum appointment, AdditionalRoleEnum assignedRoles) {
         String expectedRoleNames = "leadership-judge,judge,task-supervisor,hmcts-judiciary,case-allocator,"
-                + "specific-access-approver-judiciary,specific-access-approver-legal-ops";
+                + "specific-access-approver-judiciary,specific-access-approver-legal-ops,hearing-viewer";
         runSalariedTestsForSalariedAndSptw(appointment, assignedRoles, expectedRoleNames, "1", true);
         runSalariedTestsForSalariedAndSptw(appointment, assignedRoles, expectedRoleNames, "5", true);
         runSalariedTestsForSalariedAndSptw(appointment, assignedRoles, expectedRoleNames, "2", false);
@@ -180,8 +180,8 @@ class DroolPossessionsJudicialOfficeHolderMappingTest extends DroolBase {
         "TRIBUNAL_JUDGE"
     })
     void verifyGenericFeePaidRoles(AppointmentEnum appointment) {
-        String expectedRoleNamesWithBooking = "hmcts-judiciary,fee-paid-judge,judge";
-        String expectedRoleNamesWithOutBooking = "hmcts-judiciary,fee-paid-judge";
+        String expectedRoleNamesWithBooking = "hmcts-judiciary,fee-paid-judge,judge,hearing-viewer";
+        String expectedRoleNamesWithOutBooking = "hmcts-judiciary,fee-paid-judge,hearing-viewer";
         shouldReturnFeePaidRolesFromJudicialAccessProfile(appointment, true, expectedRoleNamesWithBooking);
         shouldReturnFeePaidRolesFromJudicialAccessProfile(appointment, false, expectedRoleNamesWithOutBooking);
     }
@@ -199,7 +199,7 @@ class DroolPossessionsJudicialOfficeHolderMappingTest extends DroolBase {
         "TRIBUNAL_JUDGE"
     })
     void verifyGenericSalariedAndSptwRoles(AppointmentEnum appointment) {
-        String expectedRoleNames = "hmcts-judiciary,judge";
+        String expectedRoleNames = "hmcts-judiciary,judge,hearing-viewer";
         runSalariedTestsForSalariedAndSptw(
                 appointment, LegacyAdditionalRole.ANY_OTHER_ROLE, expectedRoleNames, "1", true);
         runSalariedTestsForSalariedAndSptw(
