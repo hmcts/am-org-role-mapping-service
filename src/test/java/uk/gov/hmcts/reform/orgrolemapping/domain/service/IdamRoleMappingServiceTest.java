@@ -92,9 +92,9 @@ class IdamRoleMappingServiceTest {
         // GIVEN
         Map<String, IdamRoleData> idamRoleList = new HashMap<>();
         idamRoleList.put(USERS[0], buildIdamRoleData(EMAILS[0],
-                List.of(buildIdamRoleDataRole(ROLES[0]), buildIdamRoleDataRole(ROLES[1]))));
+                new String[] {ROLES[0], ROLES[1]}));
         idamRoleList.put(USERS[1], buildIdamRoleData(EMAILS[1],
-                List.of(buildIdamRoleDataRole(ROLES[2]))));
+                new String[] {ROLES[2]}));
         LocalDateTime startTime = LocalDateTime.now();
 
         // WHEN
@@ -260,15 +260,16 @@ class IdamRoleMappingServiceTest {
         return irmQueue;
     }
 
-    private IdamRoleData buildIdamRoleData(String email, List<IdamRoleDataRole> roles) {
+    private IdamRoleData buildIdamRoleData(String email, String[] roles) {
+        List<IdamRoleDataRole> idamRoles = new ArrayList<>();
+        Arrays.asList(roles).forEach(role -> idamRoles.add(buildIdamRoleDataRole(role)));
         return IdamRoleData.builder()
                 .emailId(email)
                 .activeFlag("Y")
                 .deletedFlag("N")
-                .roles(roles)
-                .build();
+                .roles(idamRoles).build();
     }
-
+    
     private IdamRoleDataRole buildIdamRoleDataRole(String role) {
         return IdamRoleDataRole.builder()
                 .roleName(role)
