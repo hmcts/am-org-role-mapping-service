@@ -79,7 +79,8 @@ public enum FeatureFlagEnum {
     HRS_1_1("hrs_1_1"),
     POSSESSIONS_WA_1_0("possessions_wa_1_0"),
     POSSESSIONS_WA_1_1("possessions_wa_1_1"),
-    POSSESSIONS_WA_1_2("possessions_wa_1_2");
+    POSSESSIONS_WA_1_2("possessions_wa_1_2"),
+    POSSESSIONS_WA_1_3("possessions_wa_1_3");
 
     private final String value;
 
