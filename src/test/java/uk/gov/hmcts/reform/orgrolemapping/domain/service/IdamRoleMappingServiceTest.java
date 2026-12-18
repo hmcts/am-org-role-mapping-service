@@ -12,6 +12,7 @@ import uk.gov.hmcts.reform.orgrolemapping.domain.model.irm.IdamRoleDataRole;
 import uk.gov.hmcts.reform.orgrolemapping.util.irm.IdamRoleDataJsonBConverter;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
@@ -28,6 +29,9 @@ import static org.mockito.Mockito.verify;
 @ExtendWith(MockitoExtension.class)
 class IdamRoleMappingServiceTest {
 
+    private static final String DISABLED = "false";
+    private static final String ENABLED = "true";
+
     private final IdamRoleManagementQueueRepository idamRoleManagementQueueRepository
             = mock(IdamRoleManagementQueueRepository.class);
 
@@ -35,20 +39,22 @@ class IdamRoleMappingServiceTest {
             new IdamRoleDataJsonBConverter();
 
     private final IdamRoleMappingService sut =
-            new IdamRoleMappingService(idamRoleManagementQueueRepository);
+            new IdamRoleMappingService(idamRoleManagementQueueRepository, DISABLED, ENABLED);
 
     private static final String[] EMAILS = {"email1@test.com", "email2@test.com"};
     private static final String[] ROLES = {"Role1", "Role2", "Role3"};
     private static final String[] USERS = {"user1", "user2"};
 
     @Test
-    void addToQueueTest_Judicial() {
-        addToQueueTest(UserType.JUDICIAL);
+    void addToQueueTest_Disabled() {
+        IdamRoleMappingService disabledSut =
+                new IdamRoleMappingService(idamRoleManagementQueueRepository, DISABLED, DISABLED);
+        addToQueueTest(disabledSut, UserType.JUDICIAL, false);
     }
 
     @Test
-    void addToQueueTest_CaseWorker() {
-        addToQueueTest(UserType.CASEWORKER);
+    void addToQueueTest_Judicial() {
+        addToQueueTest(sut, UserType.JUDICIAL, true);
     }
 
     @Captor
@@ -60,35 +66,35 @@ class IdamRoleMappingServiceTest {
     @Captor
     private ArgumentCaptor<LocalDateTime> lastUpdatedCaptor;
 
-    private void addToQueueTest(UserType userType) {
+    private void addToQueueTest(IdamRoleMappingService sut, UserType userType, Boolean idamRoleManagementEnabled) {
         // GIVEN
         Map<String, IdamRoleData> idamRoleList = new HashMap<>();
         idamRoleList.put(USERS[0], buildIdamRoleData(EMAILS[0],
-                List.of(buildIdamRoleDataRole(ROLES[0]), buildIdamRoleDataRole(ROLES[1]))));
+                new String[] {ROLES[0], ROLES[1]}));
         idamRoleList.put(USERS[1], buildIdamRoleData(EMAILS[1],
-                List.of(buildIdamRoleDataRole(ROLES[2]))));
+                new String[] {ROLES[2]}));
         LocalDateTime startTime = LocalDateTime.now();
 
         // WHEN
         sut.addToQueue(userType, idamRoleList);
 
         // THIS
-        verify(idamRoleManagementQueueRepository, times(idamRoleList.size()))
+        int noRowsExpected = idamRoleManagementEnabled ? idamRoleList.size() : 0;
+        verify(idamRoleManagementQueueRepository, times(noRowsExpected))
                 .upsert(userIdCaptor.capture(), any(),
                         dataCaptor.capture(), lastUpdatedCaptor.capture());
 
-        assertLastUpdated(startTime, idamRoleList.size());
+        assertLastUpdated(startTime, noRowsExpected);
 
         assertNotNull(userIdCaptor.getAllValues());
-        assertEquals(USERS.length, userIdCaptor.getAllValues().size());
+        assertEquals(noRowsExpected, userIdCaptor.getAllValues().size());
         userIdCaptor.getAllValues().forEach(userId ->
                 assertTrue(List.of(USERS).contains(userId)));
 
         assertNotNull(dataCaptor.getAllValues());
-        assertEquals(USERS.length, dataCaptor.getAllValues().size());
+        assertEquals(noRowsExpected, dataCaptor.getAllValues().size());
         dataCaptor.getAllValues().forEach(data ->
             assertIdamRoleData(idamRoleDataJsonBConverter.convertToEntityAttribute(data)));
-
     }
 
     private void assertLastUpdated(LocalDateTime startTime, Integer noRowsExpected) {
@@ -108,15 +114,16 @@ class IdamRoleMappingServiceTest {
         );
     }
 
-    private IdamRoleData buildIdamRoleData(String email, List<IdamRoleDataRole> roles) {
+    private IdamRoleData buildIdamRoleData(String email, String[] roles) {
+        List<IdamRoleDataRole> idamRoles = new ArrayList<>();
+        Arrays.asList(roles).forEach(role -> idamRoles.add(buildIdamRoleDataRole(role)));
         return IdamRoleData.builder()
                 .emailId(email)
                 .activeFlag("Y")
                 .deletedFlag("N")
-                .roles(roles)
-                .build();
+                .roles(idamRoles).build();
     }
-
+    
     private IdamRoleDataRole buildIdamRoleDataRole(String role) {
         return IdamRoleDataRole.builder()
                 .roleName(role)
