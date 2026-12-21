@@ -101,9 +101,6 @@ public class OrgRoleMappingProviderTestForRefresh {
     }
 
     private void initQueryMocks() throws IOException {
-
-        Mockito.when(securityUtils.getUserId()).thenReturn("5629957f-4dcd-40b8-a0b2-e64ff5898b28");
-
         MultiValueMap<String, String> headers = new LinkedMultiValueMap<>();
 
         Mockito.when(jrdService.fetchJudicialProfiles(Mockito.any()))

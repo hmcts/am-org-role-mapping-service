@@ -376,13 +376,13 @@ dependencies {
 
     //Azure service bus libraries
     implementation group: 'com.squareup.okhttp3', name: 'okhttp', version: '5.3.2'
-    implementation group: 'com.azure', name: 'azure-core', version: '1.59.1'
-    implementation group: 'com.azure', name: 'azure-messaging-servicebus', version: '7.17.20'
+    implementation group: 'com.azure', name: 'azure-core', version: '1.62.0'
+    implementation group: 'com.azure', name: 'azure-messaging-servicebus', version: '7.19.1'
     implementation group: 'io.projectreactor', name: 'reactor-core', version: '3.8.8'
     implementation group: 'commons-cli', name: 'commons-cli', version: '1.11.0'
     implementation group: 'com.google.guava', name: 'guava', version: '33.7.2-jre'
     implementation group: 'com.github.ben-manes.caffeine', name: 'caffeine', version: '3.2.4'
-    implementation group: 'org.postgresql', name: 'postgresql', version: '42.7.14'
+    implementation group: 'org.postgresql', name: 'postgresql', version: '42.7.15'
     implementation group: 'com.nimbusds', name: 'nimbus-jose-jwt', version: '10.9.1'
     implementation group: 'io.jsonwebtoken', name: 'jjwt', version: '0.9.1'
     implementation group: 'com.auth0', name: 'java-jwt', version: '4.6.2'
@@ -423,7 +423,7 @@ dependencies {
 
     testImplementation group: 'org.junit.platform', name: 'junit-platform-commons', version: versions.junitPlatform
     testRuntimeOnly group: 'org.junit.platform', name: 'junit-platform-engine', version: versions.junitPlatform
-    testImplementation 'com.github.hmcts:befta-fw:9.2.11'
+    testImplementation 'com.github.hmcts:befta-fw:9.2.12'
 
     testImplementation group: 'io.cucumber', name: 'cucumber-java', version: versions.cucumber
     testImplementation group: 'io.cucumber', name: 'cucumber-junit', version: versions.cucumber
@@ -496,7 +496,7 @@ dependencyManagement {
         dependency("org.bouncycastle:bcprov-jdk18on:${versions.bouncycastle}")
         dependency("org.bouncycastle:bcpkix-jdk18on:${versions.bouncycastle}")
 
-        dependencySet(group: 'org.apache.tomcat.embed', version: '10.1.60') {
+        dependencySet(group: 'org.apache.tomcat.embed', version: '10.1.62') {
             entry 'tomcat-embed-core'
             entry 'tomcat-embed-el'
             entry 'tomcat-embed-websocket'

@@ -24,6 +24,8 @@ import static uk.gov.hmcts.reform.orgrolemapping.helper.AssignmentRequestBuilder
 public class JudicialAccessProfile implements Serializable, UserAccessProfile {
 
     private String userId;
+    private String emailId;
+    private String activeFlag;
     private ZonedDateTime beginTime;
     private ZonedDateTime endTime;
     private List<String> ticketCodes;
@@ -39,6 +41,7 @@ public class JudicialAccessProfile implements Serializable, UserAccessProfile {
     private List<String> roles;
     private List<RoleV2> additionalRoles;
     private String status;
+    private ZonedDateTime lastWorkingDate;
 
     @JsonIgnore
     public boolean isFeePaid() {
@@ -77,4 +80,8 @@ public class JudicialAccessProfile implements Serializable, UserAccessProfile {
         return (endTime == null || endTime.compareTo(ZonedDateTime.now()) >= 0);
     }
 
+    @JsonIgnore
+    public boolean hasValidLastWorkingDate() {
+        return (lastWorkingDate == null || lastWorkingDate.compareTo(ZonedDateTime.now()) >= 0);
+    }
 }
