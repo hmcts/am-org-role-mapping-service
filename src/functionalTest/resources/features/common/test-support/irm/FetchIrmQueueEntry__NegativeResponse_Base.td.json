@@ -1,0 +1,21 @@
+{
+  "_guid_": "FetchIrmQueueEntry__NegativeResponse_Base",
+  "_extends_": "FetchIrmQueueEntry__Base",
+
+  "expectedResponse": {
+    "responseCode" : 404,
+    "responseMessage" : "Not Found",
+    "headers" : {
+      "Cache-Control" : "[[ANYTHING_PRESENT]]",
+      "Content-Length" : "[[ANYTHING_PRESENT]]",
+      "Date" : "[[ANYTHING_PRESENT]]",
+      "Expires" : "[[ANYTHING_PRESENT]]",
+      "Pragma" : "[[ANYTHING_PRESENT]]",
+      "Strict-Transport-Security" : "[[ANYTHING_PRESENT]]",
+      "X-Content-Type-Options" : "[[ANYTHING_PRESENT]]",
+      "X-Frame-Options" : "[[ANYTHING_PRESENT]]",
+      "X-Xss-Protection" : "[[ANYTHING_PRESENT]]"
+    },
+    "body" : null
+  }
+}
