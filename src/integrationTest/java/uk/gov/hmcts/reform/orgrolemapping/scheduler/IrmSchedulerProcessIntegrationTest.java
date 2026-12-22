@@ -46,14 +46,14 @@ class IrmSchedulerProcessIntegrationTest extends BaseSchedulerTestIntegration {
      */
     @Test
     @Sql(executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD, scripts = {
-        "classpath:sql/irm/queue/init_idam_role_management_queue.sql",
-        "classpath:sql/irm/queue/insert_idam_role_management_queue.sql",
-        "classpath:sql/irm/queue/insert_idam_role_management_queue_caseworker.sql"
+            "classpath:sql/irm/queue/init_idam_role_management_queue.sql",
+            "classpath:sql/irm/queue/insert_idam_role_management_queue.sql",
+            "classpath:sql/irm/queue/insert_idam_role_management_queue_caseworker.sql"
     })
     void testProcessJudicialQueue_Success() throws JsonProcessingException {
         List<String> idamUserfilenames = List.of(
-            "/SchedulerTests/Irm/IdamUser/someUser.json",
-            "/SchedulerTests/Irm/IdamUser/someOtherUser.json"
+                "/SchedulerTests/Irm/IdamUser/someUser.json",
+                "/SchedulerTests/Irm/IdamUser/someOtherUser.json"
         );
         testProcessJudicialQueue(idamUserfilenames, 2, true, 0);
     }
@@ -63,14 +63,14 @@ class IrmSchedulerProcessIntegrationTest extends BaseSchedulerTestIntegration {
      */
     @Test
     @Sql(executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD, scripts = {
-        "classpath:sql/irm/queue/init_idam_role_management_queue.sql",
-        "classpath:sql/irm/queue/insert_idam_role_management_queue_retry1.sql",
-        "classpath:sql/irm/queue/insert_idam_role_management_queue_caseworker.sql"
+            "classpath:sql/irm/queue/init_idam_role_management_queue.sql",
+            "classpath:sql/irm/queue/insert_idam_role_management_queue_retry1.sql",
+            "classpath:sql/irm/queue/insert_idam_role_management_queue_caseworker.sql"
     })
     void testProcessJudicialQueue_Retry1() throws JsonProcessingException {
         List<String> idamUserfilenames = List.of(
-            "/SchedulerTests/Irm/IdamUser/someUser.json",
-            "/SchedulerTests/Irm/IdamUser/someOtherUser.json"
+                "/SchedulerTests/Irm/IdamUser/someUser.json",
+                "/SchedulerTests/Irm/IdamUser/someOtherUser.json"
         );
         testProcessJudicialQueue(idamUserfilenames, 2, true, 0);
     }
@@ -80,14 +80,14 @@ class IrmSchedulerProcessIntegrationTest extends BaseSchedulerTestIntegration {
      */
     @Test
     @Sql(executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD, scripts = {
-        "classpath:sql/irm/queue/init_idam_role_management_queue.sql",
-        "classpath:sql/irm/queue/insert_idam_role_management_queue_retry2.sql",
-        "classpath:sql/irm/queue/insert_idam_role_management_queue_caseworker.sql"
+            "classpath:sql/irm/queue/init_idam_role_management_queue.sql",
+            "classpath:sql/irm/queue/insert_idam_role_management_queue_retry2.sql",
+            "classpath:sql/irm/queue/insert_idam_role_management_queue_caseworker.sql"
     })
     void testProcessJudicialQueue_Retry2() throws JsonProcessingException {
         List<String> idamUserfilenames = List.of(
-            "/SchedulerTests/Irm/IdamUser/someUser.json",
-            "/SchedulerTests/Irm/IdamUser/someOtherUser.json"
+                "/SchedulerTests/Irm/IdamUser/someUser.json",
+                "/SchedulerTests/Irm/IdamUser/someOtherUser.json"
         );
         testProcessJudicialQueue(idamUserfilenames, 2, true, 0);
     }
@@ -97,9 +97,9 @@ class IrmSchedulerProcessIntegrationTest extends BaseSchedulerTestIntegration {
      */
     @Test
     @Sql(executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD, scripts = {
-        "classpath:sql/irm/queue/init_idam_role_management_queue.sql",
-        "classpath:sql/irm/queue/insert_idam_role_management_queue_retry3.sql",
-        "classpath:sql/irm/queue/insert_idam_role_management_queue_caseworker.sql"
+            "classpath:sql/irm/queue/init_idam_role_management_queue.sql",
+            "classpath:sql/irm/queue/insert_idam_role_management_queue_retry3.sql",
+            "classpath:sql/irm/queue/insert_idam_role_management_queue_caseworker.sql"
     })
     void testProcessJudicialQueue_Retry3() throws JsonProcessingException {
         List<String> idamUserfilenames = List.of(
@@ -108,15 +108,15 @@ class IrmSchedulerProcessIntegrationTest extends BaseSchedulerTestIntegration {
         );
         testProcessJudicialQueue(idamUserfilenames, 2, true, 0);
     }
-    
+
     /**
      * Process Judicial Queue - Retry 4.
      */
     @Test
     @Sql(executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD, scripts = {
-        "classpath:sql/irm/queue/init_idam_role_management_queue.sql",
-        "classpath:sql/irm/queue/insert_idam_role_management_queue_retry4.sql",
-        "classpath:sql/irm/queue/insert_idam_role_management_queue_caseworker.sql"
+            "classpath:sql/irm/queue/init_idam_role_management_queue.sql",
+            "classpath:sql/irm/queue/insert_idam_role_management_queue_retry4.sql",
+            "classpath:sql/irm/queue/insert_idam_role_management_queue_caseworker.sql"
     })
     void testProcessJudicialQueue_Retry4() throws JsonProcessingException {
         List<String> idamUserfilenames = List.of(
