@@ -11,10 +11,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 import uk.gov.hmcts.reform.authorisation.generators.AuthTokenGenerator;
-import uk.gov.hmcts.reform.idam.client.models.UserInfo;
-import uk.gov.hmcts.reform.orgrolemapping.domain.model.UserRoles;
-import uk.gov.hmcts.reform.orgrolemapping.oidc.IdamRepository;
-import uk.gov.hmcts.reform.orgrolemapping.oidc.JwtGrantedAuthoritiesConverter;
 
 import java.util.Collection;
 import java.util.stream.Collectors;
@@ -27,25 +23,16 @@ import static uk.gov.hmcts.reform.orgrolemapping.apihelper.Constants.SERVICE_AUT
 public class SecurityUtils {
 
     private final AuthTokenGenerator authTokenGenerator;
-    private final JwtGrantedAuthoritiesConverter jwtGrantedAuthoritiesConverter;
-
-    private final IdamRepository idamRepository;
 
 
     @Autowired
-    public SecurityUtils(final AuthTokenGenerator authTokenGenerator,
-                         JwtGrantedAuthoritiesConverter jwtGrantedAuthoritiesConverter,
-                         IdamRepository idamRepository) {
+    public SecurityUtils(final AuthTokenGenerator authTokenGenerator) {
         this.authTokenGenerator = authTokenGenerator;
-        this.jwtGrantedAuthoritiesConverter = jwtGrantedAuthoritiesConverter;
-
-        this.idamRepository = idamRepository;
     }
 
     public HttpHeaders authorizationHeaders() {
         final HttpHeaders headers = new HttpHeaders();
         headers.add(SERVICE_AUTHORIZATION, authTokenGenerator.generate());
-        headers.add("user-id", getUserId());
         headers.add("user-roles", getUserRolesHeader());
 
         if (SecurityContextHolder.getContext().getAuthentication() != null) {
@@ -58,31 +45,13 @@ public class SecurityUtils {
         return BEARER + getUserToken();
     }
 
-
-    public String getUserId() {
-        if (jwtGrantedAuthoritiesConverter.getUserInfo() != null) {
-            return jwtGrantedAuthoritiesConverter.getUserInfo().getUid();
-        } else {
-            return idamRepository.getUserInfo(getUserToken()).getUid();
-        }
-    }
-
-    public UserRoles getUserRoles() {
-        UserInfo userInfo = jwtGrantedAuthoritiesConverter.getUserInfo();
-        return UserRoles.builder()
-                .uid(userInfo.getUid())
-                .roles(userInfo.getRoles())
-                .build();
-    }
-
-
     public String getUserToken() {
         if (SecurityContextHolder.getContext() != null
                 && SecurityContextHolder.getContext().getAuthentication() != null) {
             Jwt jwt = (Jwt) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
             return jwt.getTokenValue();
         } else {
-            return idamRepository.getUserToken();
+            return null;
         }
     }
 

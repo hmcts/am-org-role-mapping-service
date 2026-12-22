@@ -31,7 +31,6 @@ import uk.gov.hmcts.reform.orgrolemapping.domain.model.enums.RoleCategory;
 import uk.gov.hmcts.reform.orgrolemapping.domain.model.enums.RoleType;
 import uk.gov.hmcts.reform.orgrolemapping.helper.ProfessionalUserBuilder;
 import uk.gov.hmcts.reform.orgrolemapping.util.JacksonUtils;
-import uk.gov.hmcts.reform.orgrolemapping.util.SecurityUtils;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -64,7 +63,6 @@ public class ProfessionalRefreshOrchestrationHelper {
 
     private final RoleAssignmentService roleAssignmentService;
 
-    private final SecurityUtils securityUtils;
     public static final String AM_ORG_ROLE_MAPPING_SERVICE = "am_org_role_mapping_service";
 
     @Transactional(propagation = Propagation.REQUIRES_NEW)
@@ -147,7 +145,6 @@ public class ProfessionalRefreshOrchestrationHelper {
                                 .replaceExisting(true)
                                 .process(PROFESSIONAL_ORGANISATIONAL_ROLE_MAPPING)
                                 .reference(reference)
-                                .assignerId(securityUtils.getUserId())
                                 .clientId(AM_ORG_ROLE_MAPPING_SERVICE)
                                 .correlationId(UUID.randomUUID().toString())
                                 .build())

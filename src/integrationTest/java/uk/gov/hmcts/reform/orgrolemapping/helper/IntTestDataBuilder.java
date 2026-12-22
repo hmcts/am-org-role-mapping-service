@@ -4,7 +4,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
-import uk.gov.hmcts.reform.idam.client.models.UserInfo;
 import uk.gov.hmcts.reform.orgrolemapping.domain.model.AppointmentV2;
 import uk.gov.hmcts.reform.orgrolemapping.domain.model.CaseWorkerAccessProfile;
 import uk.gov.hmcts.reform.orgrolemapping.domain.model.CaseWorkerProfile;
@@ -29,10 +28,8 @@ import java.time.LocalDateTime;
 import java.time.ZonedDateTime;
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
@@ -50,12 +47,6 @@ public class IntTestDataBuilder {
 
     public static String generateUniqueId() {
         return UUID.randomUUID().toString();
-    }
-
-    public static UserInfo buildUserInfo(String uuid) {
-        List<String> list = new ArrayList<>();
-        return UserInfo.builder().sub("sub").uid(uuid)
-                .name("James").givenName("007").familyName("Bond").roles(list).build();
     }
 
     public static String[] buildUserIdList(int size) {
@@ -186,14 +177,6 @@ public class IntTestDataBuilder {
         caseWorkerAccessProfileSet.add(buildUserAccessProfile(suspended1));
         caseWorkerAccessProfileSet.add(buildUserAccessProfile(suspended2));
         return caseWorkerAccessProfileSet;
-    }
-
-    public static Map<String, Set<CaseWorkerAccessProfile>> buildUserAccessProfileMap(boolean suspended1,
-                                                                                      boolean suspended2) {
-
-        HashMap<String, Set<CaseWorkerAccessProfile>> userAccessProfiles = new HashMap<>();
-        userAccessProfiles.put(ID_1, buildUserAccessProfileSet(suspended1, suspended2));
-        return userAccessProfiles;
     }
 
     public static List<CaseWorkerProfilesResponse> buildListOfUserProfilesResponse(String service,

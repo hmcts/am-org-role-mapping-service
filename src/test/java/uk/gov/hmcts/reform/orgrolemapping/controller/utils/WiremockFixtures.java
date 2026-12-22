@@ -8,7 +8,6 @@ import com.github.tomakehurst.wiremock.client.WireMock;
 import com.nimbusds.jose.JOSEException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.converter.json.Jackson2ObjectMapperBuilder;
-import uk.gov.hmcts.reform.idam.client.models.TokenResponse;
 import uk.gov.hmcts.reform.orgrolemapping.domain.model.JRDUserRequest;
 import uk.gov.hmcts.reform.orgrolemapping.domain.model.JudicialBookingRequest;
 
@@ -25,7 +24,6 @@ import static com.github.tomakehurst.wiremock.client.WireMock.resetAllRequests;
 import static com.github.tomakehurst.wiremock.client.WireMock.urlEqualTo;
 import static com.github.tomakehurst.wiremock.client.WireMock.urlPathMatching;
 import static org.springframework.http.HttpHeaders.CONTENT_TYPE;
-import static org.springframework.http.HttpStatus.OK;
 import static org.springframework.http.MediaType.APPLICATION_JSON_VALUE;
 import static uk.gov.hmcts.reform.orgrolemapping.controller.BaseTest.WIRE_MOCK_SERVER;
 import static uk.gov.hmcts.reform.orgrolemapping.util.KeyGenerator.getRsaJwk;
@@ -87,15 +85,6 @@ public class WiremockFixtures {
         return data1;
     }
 
-    public void stubIdamSystemUser() throws JsonProcessingException {
-        WIRE_MOCK_SERVER.stubFor(post(urlPathMatching("/o/token"))
-                .willReturn(aResponse()
-                        .withStatus(OK.value())
-                        .withHeader(CONTENT_TYPE, APPLICATION_JSON_VALUE)
-                        .withBody(OBJECT_MAPPER.writeValueAsString(getTokenResponse()))
-                ));
-    }
-
     private Map<String, Object> getOpenIdResponse() {
         LinkedHashMap<String,Object> data1 = new LinkedHashMap<>();
         data1.put("issuer", "http://localhost:" + WIRE_MOCK_SERVER.port() + "/o");
@@ -114,17 +103,6 @@ public class WiremockFixtures {
             throw new RuntimeException(ex);
         }
 
-    }
-
-    private TokenResponse getTokenResponse() {
-        return new TokenResponse(
-                "user1",
-                "expiresInValue",
-                "idTokenValue",
-                "refreshTokenValue",
-                "scopeValue",
-                "tokenTypeValue"
-        );
     }
 
     public void stubRoleAssignmentsBasicResponse(HttpStatus status) {

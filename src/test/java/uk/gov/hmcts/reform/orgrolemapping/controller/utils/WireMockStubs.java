@@ -7,7 +7,6 @@ import com.fasterxml.jackson.datatype.jdk8.Jdk8Module;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import com.github.tomakehurst.wiremock.WireMockServer;
 import org.springframework.http.HttpStatus;
-import uk.gov.hmcts.reform.idam.client.models.UserInfo;
 
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -57,24 +56,6 @@ public class WireMockStubs {
                         .withHeader("Content-Type", "application/json")
                         .withBody(serviceName)
                 ));
-    }
-
-    public void stubAuthorisationUserInfo(String actorId) throws JsonProcessingException {
-        wireMockServer.stubFor(get(urlPathEqualTo("/o/userinfo"))
-                .willReturn(aResponse()
-                        .withStatus(HttpStatus.OK.value())
-                        .withHeader("Content-Type", "application/json")
-                        .withBody(OBJECT_MAPPER.writeValueAsString(getUserInfo(actorId)))
-                ));
-    }
-
-    private UserInfo getUserInfo(String actorId) {
-        return UserInfo.builder()
-                .uid(actorId)
-                .givenName("Super")
-                .familyName("User")
-                .roles(List.of("someRole"))
-                .build();
     }
 
     private Map<String, Object> getOpenIdResponse() {

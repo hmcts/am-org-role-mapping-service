@@ -15,9 +15,9 @@ public class OIdcAdminConfiguration {
 
     @Autowired
     public OIdcAdminConfiguration(
-            @Value("${idam.client.admin.userId:}") String userId,
-            @Value("${idam.client.admin.secret:}") String secret,
-            @Value("${idam.client.admin.scope:}") String scope
+            @Value("${spring.security.oauth2.client.registration.idam_orm.client-id:}") String userId,
+            @Value("${spring.security.oauth2.client.registration.idam_orm.client-secret:}") String secret,
+            @Value("${spring.security.oauth2.client.registration.idam_orm.scope:}") String scope
     ) {
         this.userId = userId;
         this.secret = secret;

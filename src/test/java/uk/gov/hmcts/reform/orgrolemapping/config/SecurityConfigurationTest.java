@@ -16,7 +16,6 @@ import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.test.util.ReflectionTestUtils;
 import uk.gov.hmcts.reform.authorisation.filters.ServiceAuthFilter;
 import uk.gov.hmcts.reform.orgrolemapping.config.security.IdamSecurityProperties;
-import uk.gov.hmcts.reform.orgrolemapping.oidc.JwtGrantedAuthoritiesConverter;
 
 import java.util.List;
 
@@ -36,9 +35,6 @@ class SecurityConfigurationTest {
     private static final String INVALID_ISSUER = "https://invalid.example.com";
 
     @Mock
-    private JwtGrantedAuthoritiesConverter jwtGrantedAuthoritiesConverter;
-
-    @Mock
     private SecurityEndpointFilter securityEndpointFilter;
 
     @Mock
@@ -51,7 +47,7 @@ class SecurityConfigurationTest {
 
     @BeforeEach
     void setUp() {
-        config = new SecurityConfiguration(jwtGrantedAuthoritiesConverter, authFilter, securityEndpointFilter);
+        config = new SecurityConfiguration(authFilter, securityEndpointFilter);
         ReflectionTestUtils.setField(config, "issuerUri", VALID_ISSUER);
     }
 

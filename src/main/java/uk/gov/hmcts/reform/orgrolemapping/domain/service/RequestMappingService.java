@@ -67,7 +67,6 @@ public class RequestMappingService<T> {
     private final RoleAssignmentService roleAssignmentService;
     private final IdamRoleMappingService idamRoleMappingService;
     private final StatelessKieSession kieSession;
-    private final SecurityUtils securityUtils;
 
     @Autowired
     public RequestMappingService(PersistenceService persistenceService,
@@ -81,7 +80,6 @@ public class RequestMappingService<T> {
         this.roleAssignmentService = roleAssignmentService;
         this.idamRoleMappingService = idamRoleMappingService;
         this.kieSession = kieSession;
-        this.securityUtils = securityUtils;
     }
 
     public ResponseEntity<Object> createCaseworkerAssignments(Map<String, Set<T>> usersAccessProfiles) {
@@ -338,7 +336,6 @@ public class RequestMappingService<T> {
                                         .replaceExisting(true)
                                         .process(process)
                                         .reference(reference)
-                                        .assignerId(securityUtils.getUserId())
                                         .clientId(AM_ORG_ROLE_MAPPING_SERVICE)
                                         .correlationId(UUID.randomUUID().toString())
                                         .build())
