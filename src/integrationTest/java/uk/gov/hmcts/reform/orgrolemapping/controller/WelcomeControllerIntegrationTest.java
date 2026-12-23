@@ -1,8 +1,9 @@
 package uk.gov.hmcts.reform.orgrolemapping.controller;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import com.github.tomakehurst.wiremock.client.WireMock;
 import com.github.tomakehurst.wiremock.junit.WireMockRule;
 import jakarta.inject.Inject;
@@ -15,7 +16,7 @@ import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
@@ -97,25 +98,25 @@ public class WelcomeControllerIntegrationTest extends BaseTestIntegration {
     @Mock
     private SecurityContext securityContext;
 
-    @MockBean
+    @MockitoBean
     private SecurityUtils securityUtils;
 
-    @MockBean
+    @MockitoBean
     private CRDFeignClient crdFeignClient;
 
-    @MockBean
+    @MockitoBean
     private JRDFeignClient jrdFeignClient;
 
-    @MockBean
+    @MockitoBean
     private JBSFeignClient jbsFeignClient;
 
-    @MockBean
+    @MockitoBean
     private FeignClientInterceptor feignClientInterceptor;
 
-    @MockBean
+    @MockitoBean
     private CRDTopicConsumerNew crdTopicConsumerNew;
 
-    @MockBean
+    @MockitoBean
     private JRDTopicConsumerNew jrdTopicConsumerNew;
 
     @Inject
@@ -721,7 +722,7 @@ public class WelcomeControllerIntegrationTest extends BaseTestIntegration {
     }
 
     private String readJsonFromFile(String fileName) throws IOException {
-        ObjectMapper mapper = new ObjectMapper();
+        ObjectMapper mapper = JsonMapper.builder().build();
         Object json;
         try (InputStream is = WelcomeControllerIntegrationTest.class
                 .getResourceAsStream(String.format("/%s.json", fileName))) {
@@ -732,10 +733,10 @@ public class WelcomeControllerIntegrationTest extends BaseTestIntegration {
 
     private void assertResponse(MvcResult result, Status requestStatus, int roleAssignmentCount,
                                 Status roleAssingmentStatus, List<String> userIds)
-            throws UnsupportedEncodingException, JsonProcessingException {
+            throws UnsupportedEncodingException, JacksonException {
 
         List<String> actorIds = new ArrayList<>();
-        ObjectMapper objectMapper = new ObjectMapper();
+        ObjectMapper objectMapper = JsonMapper.builder().build();
 
         var contentAsString = result.getResponse().getContentAsString();
         JsonNode responseNode = null;

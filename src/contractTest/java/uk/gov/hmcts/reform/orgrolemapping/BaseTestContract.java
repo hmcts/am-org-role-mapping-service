@@ -1,6 +1,6 @@
 package uk.gov.hmcts.reform.orgrolemapping;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
+import tools.jackson.core.JacksonException;
 import org.springframework.context.ApplicationContextInitializer;
 import org.springframework.context.ApplicationListener;
 import org.springframework.context.ConfigurableApplicationContext;
@@ -31,7 +31,7 @@ public abstract class BaseTestContract extends BaseTest {
 
             try {
                 wiremockFixtures.stubIdamConfig();
-            } catch (JsonProcessingException e) {
+            } catch (JacksonException e) {
                 throw new RuntimeException(e);
             }
 

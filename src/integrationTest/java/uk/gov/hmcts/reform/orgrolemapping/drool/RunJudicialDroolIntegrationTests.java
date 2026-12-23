@@ -1,6 +1,6 @@
 package uk.gov.hmcts.reform.orgrolemapping.drool;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
+import tools.jackson.core.JacksonException;
 import org.apache.commons.io.FileUtils;
 import org.apache.maven.shared.utils.StringUtils;
 import org.junit.jupiter.api.AfterAll;
@@ -196,7 +196,7 @@ public class RunJudicialDroolIntegrationTests extends BaseDroolTestIntegration {
                 readJsonFromFile("DroolTests/Judicial/" + fileName, replaceMapClone),
                 AssignmentRequest.class
             );
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             throw new RuntimeException(e);
         }
     }
@@ -219,7 +219,7 @@ public class RunJudicialDroolIntegrationTests extends BaseDroolTestIntegration {
         );
     }
 
-    private void writeTestArgumentsToOutput(DroolJudicialTestArguments testArguments) throws JsonProcessingException {
+    private void writeTestArgumentsToOutput(DroolJudicialTestArguments testArguments) throws JacksonException {
         writeJsonToOutput(
             writeValueAsPrettyJson(testArguments),
             formatJudicialTestOutputLocation(testArguments, ""),
@@ -228,7 +228,7 @@ public class RunJudicialDroolIntegrationTests extends BaseDroolTestIntegration {
     }
 
     private void writeFeatureFlagsToOutput(DroolJudicialTestArguments testArguments,
-                                           Map<String, Boolean> featureFlags) throws JsonProcessingException {
+                                           Map<String, Boolean> featureFlags) throws JacksonException {
         writeJsonToOutput(
                 writeValueAsPrettyJson(featureFlags),
                 formatJudicialTestOutputLocation(testArguments, ""),

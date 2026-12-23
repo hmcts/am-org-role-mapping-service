@@ -1,6 +1,7 @@
 package uk.gov.hmcts.reform.orgrolemapping.befta;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.ObjectMapper;
 import uk.gov.hmcts.reform.orgrolemapping.domain.model.UserRequest;
 
 import javax.crypto.Mac;
@@ -41,7 +42,7 @@ public class FunctionalTestUtils {
         try (InputStream inputStream =
                      FunctionalTestUtils.class.getClassLoader().getResourceAsStream(fileName)) {
             assert inputStream != null;
-            ObjectMapper objectMapper = new ObjectMapper();
+            ObjectMapper objectMapper = JsonMapper.builder().build();
             UserRequest userRequest = objectMapper.readValue(inputStream, UserRequest.class);
             return userRequest.getUserIds();
         } catch (Exception e) {

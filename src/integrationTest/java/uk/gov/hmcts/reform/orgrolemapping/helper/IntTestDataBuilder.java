@@ -1,9 +1,7 @@
 package uk.gov.hmcts.reform.orgrolemapping.helper;
 
-import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseEntity;
-import org.springframework.util.LinkedMultiValueMap;
-import org.springframework.util.MultiValueMap;
 import uk.gov.hmcts.reform.idam.client.models.UserInfo;
 import uk.gov.hmcts.reform.orgrolemapping.domain.model.AppointmentV2;
 import uk.gov.hmcts.reform.orgrolemapping.domain.model.CaseWorkerAccessProfile;
@@ -216,7 +214,7 @@ public class IntTestDataBuilder {
     }
 
     public static ResponseEntity<List<JudicialProfileV2>> buildJudicialProfilesResponseV2(String... userIds) {
-        MultiValueMap<String, String> headers = new LinkedMultiValueMap<>();
+        HttpHeaders headers = new HttpHeaders();
         headers.add("total_records", "" + userIds.length);
         List<JudicialProfileV2> bookings = new ArrayList<>();
         for (var userId:userIds) {
@@ -224,11 +222,11 @@ public class IntTestDataBuilder {
                     .appointments(List.of(AppointmentV2.builder().appointment("Tribunal Judge")
                             .appointmentType("Fee Paid").build())).build());
         }
-        return new ResponseEntity<>(bookings, headers, HttpStatus.OK);
+        return ResponseEntity.ok().headers(headers).body(bookings);
     }
 
     public static ResponseEntity<JudicialBookingResponse> buildJudicialBookingsResponse(String... userIds) {
-        MultiValueMap<String, String> headers = new LinkedMultiValueMap<>();
+        HttpHeaders headers = new HttpHeaders();
         headers.add("total_records", "" + userIds.length);
         List<JudicialBooking> bookings = new ArrayList<>();
         for (var userId:userIds) {
@@ -236,7 +234,7 @@ public class IntTestDataBuilder {
                     .endTime(ZonedDateTime.now().plusDays(5)).userId(userId)
                     .locationId("location").regionId("region").build());
         }
-        return new ResponseEntity<>(new JudicialBookingResponse(bookings), headers, HttpStatus.OK);
+        return ResponseEntity.ok().headers(headers).body(new JudicialBookingResponse(bookings));
     }
 
     public static OrganisationInfo buildOrganisationInfo(int i) {

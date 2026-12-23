@@ -9,7 +9,7 @@ import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Captor;
 import org.mockito.Mock;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.security.core.Authentication;
@@ -52,7 +52,7 @@ class PrmSchedulerProcess6SingleUserIntegrationTest extends BaseProcess6Integrat
     @Inject
     private WebApplicationContext wac;
 
-    @MockBean
+    @MockitoBean
     private SecurityUtils securityUtils;
 
     @Mock

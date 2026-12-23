@@ -1,6 +1,7 @@
 package uk.gov.hmcts.reform.orgrolemapping.domain.service;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
@@ -45,7 +46,7 @@ class CaseDefinitionServiceTest {
     private final ProfileRefreshQueueRepository profileRefreshQueueRepository
             = Mockito.mock(ProfileRefreshQueueRepository.class);
 
-    private final ObjectMapper objectMapper = new ObjectMapper();
+    private final ObjectMapper objectMapper = JsonMapper.builder().build();
 
     private final ProcessEventTracker processEventTracker = Mockito.mock(ProcessEventTracker.class);
 

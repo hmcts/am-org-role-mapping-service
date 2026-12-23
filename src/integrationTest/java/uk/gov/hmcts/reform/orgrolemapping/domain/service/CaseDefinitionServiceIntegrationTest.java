@@ -1,10 +1,11 @@
 package uk.gov.hmcts.reform.orgrolemapping.domain.service;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.http.ResponseEntity;
 import org.springframework.test.context.jdbc.Sql;
 import org.springframework.transaction.annotation.Transactional;
@@ -44,7 +45,7 @@ public class CaseDefinitionServiceIntegrationTest extends BaseTestIntegration {
 
     @Autowired
     private AccessTypesRepository accessTypesRepository;
-    @MockBean
+    @MockitoBean
     private CCDService ccdService;
 
     @Test
@@ -187,12 +188,12 @@ public class CaseDefinitionServiceIntegrationTest extends BaseTestIntegration {
     private OrganisationProfiles convertIntoPojo(List<AccessTypesEntity> accessTypesEntities) {
         for (AccessTypesEntity accessTypesEntity : accessTypesEntities) {
             try {
-                ObjectMapper mapper = new ObjectMapper();
+                ObjectMapper mapper = JsonMapper.builder().build();
                 OrganisationProfiles organisationProfiles = mapper
                         .readValue(accessTypesEntity.getAccessTypes(), OrganisationProfiles.class);
                 return organisationProfiles;
 
-            } catch (JsonProcessingException e) {
+            } catch (JacksonException e) {
                 throw new RuntimeException(e);
             }
         }

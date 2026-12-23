@@ -1,6 +1,6 @@
 package uk.gov.hmcts.reform.orgrolemapping.domain.service;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
+import tools.jackson.core.JacksonException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -111,7 +111,7 @@ class ProfessionalRefreshOrchestrationHelperTest {
      * BUILD MAP: filter the user access types.
      */
     @Test
-    void buildUserAccessTypeMapTest() throws JsonProcessingException {
+    void buildUserAccessTypeMapTest() throws JacksonException {
 
         // GIVEN
         List<UserAccessType> userAccessTypes = List.of(buildUserAccessType(true), buildUserAccessType(false));
@@ -412,7 +412,7 @@ class ProfessionalRefreshOrchestrationHelperTest {
     }
 
     @Test
-    void shouldUpsertUserRefreshQueue() throws JsonProcessingException {
+    void shouldUpsertUserRefreshQueue() throws JacksonException {
 
         // GIVEN
         long accessTypesMinVersion = 1L;

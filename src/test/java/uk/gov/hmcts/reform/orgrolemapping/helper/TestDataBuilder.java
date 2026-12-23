@@ -1,10 +1,10 @@
 package uk.gov.hmcts.reform.orgrolemapping.helper;
 
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.PropertyNamingStrategies;
-import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.PropertyNamingStrategies;
 import lombok.Setter;
 import org.junit.jupiter.api.extension.ParameterContext;
 import org.junit.jupiter.params.aggregator.ArgumentsAccessor;
@@ -324,7 +324,7 @@ public class TestDataBuilder {
         try (InputStream inputStream =
                      AssignmentRequestBuilder.class.getClassLoader().getResourceAsStream("attributes.json")) {
             assert inputStream != null;
-            JsonNode result = new ObjectMapper().readValue(inputStream, new TypeReference<>() {
+            JsonNode result = JsonMapper.builder().build().readValue(inputStream, new TypeReference<>() {
             });
             inputStream.close();
             return result;
@@ -477,17 +477,16 @@ public class TestDataBuilder {
     }
 
     public static JudicialProfileV2 buildJudicialProfileV2() throws IOException {
-        ObjectMapper objectMapper = new ObjectMapper();
-        objectMapper.registerModule(new JavaTimeModule());
-        objectMapper.setPropertyNamingStrategy(new PropertyNamingStrategies.SnakeCaseStrategy());
+        ObjectMapper objectMapper = JsonMapper.builder()
+                .propertyNamingStrategy(PropertyNamingStrategies.SNAKE_CASE)
+                .build();
         return objectMapper.readValue(
                 new File("src/main/resources/judicialProfileSampleV2.json"),
                 JudicialProfileV2.class);
     }
 
     public static JudicialBooking buildJudicialBooking() throws IOException {
-        ObjectMapper objectMapper = new ObjectMapper();
-        objectMapper.registerModule(new JavaTimeModule());
+        ObjectMapper objectMapper = JsonMapper.builder().build();
         return objectMapper.readValue(
                 new File("src/main/resources/judicialBookingSample.json"),
                 JudicialBooking.class);

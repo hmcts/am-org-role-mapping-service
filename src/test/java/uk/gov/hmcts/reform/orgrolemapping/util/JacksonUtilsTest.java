@@ -1,9 +1,9 @@
 package uk.gov.hmcts.reform.orgrolemapping.util;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -63,8 +63,7 @@ class JacksonUtilsTest {
 
     @Test
     void convertInCaseWorkerProfile() throws IOException {
-        ObjectMapper objectMapper = new ObjectMapper();
-        objectMapper.registerModule(new JavaTimeModule());
+        ObjectMapper objectMapper = JsonMapper.builder().build();
         CaseWorkerProfile caseWorkerProfile =
                 objectMapper.readValue(new File("src/main/resources/userProfileSample.json"),
                         CaseWorkerProfile.class);
@@ -111,7 +110,7 @@ class JacksonUtilsTest {
 
     @ParameterizedTest
     @ValueSource(strings = {"", "[]","{  }"})
-    void getRestructuredAccessTypes_Empty(String content) throws JsonProcessingException {
+    void getRestructuredAccessTypes_Empty(String content) throws JacksonException {
         RestructuredAccessTypes restructuredAccessTypes = JacksonUtils.getRestructuredAccessTypes(content);
         assertNotNull(restructuredAccessTypes);
         assertNotNull(restructuredAccessTypes.getOrganisationProfiles());

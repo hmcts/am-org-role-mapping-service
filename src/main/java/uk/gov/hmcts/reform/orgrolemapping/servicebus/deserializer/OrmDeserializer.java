@@ -1,11 +1,11 @@
 package uk.gov.hmcts.reform.orgrolemapping.servicebus.deserializer;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 import uk.gov.hmcts.reform.orgrolemapping.domain.model.UserRequest;
 
-import java.io.IOException;
 import java.util.List;
 
 @Slf4j
@@ -27,7 +27,7 @@ public class OrmDeserializer implements Deserializer<UserRequest> {
         try {
             var message = mapper.writeValueAsString(mapper.readValue(messageBody, Object.class));
             return mapper.readValue(message, UserRequest.class);
-        } catch (IOException e) {
+        } catch (JacksonException e) {
             throw new IllegalArgumentException("Could not deserialize the received message", e);
         }
     }

@@ -5,7 +5,6 @@ import org.kie.api.runtime.KieContainer;
 import org.kie.api.runtime.StatelessKieSession;
 import org.mockito.Mockito;
 import org.springframework.boot.test.context.TestConfiguration;
-import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.cache.CacheManager;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Primary;
@@ -34,28 +33,85 @@ import static org.mockito.Mockito.when;
 
 @TestConfiguration
 public class ProviderTestConfiguration {
-    @MockBean
-    CRDService crdService;
-    @MockBean
-    JRDService jrdService;
-    @MockBean
-    PrdService prdService;
-    @MockBean
-    UserRefreshQueueRepository userRefreshQueueRepository;
-    @MockBean
-    SecurityUtils securityUtils;
-    @MockBean
-    ProfessionalRefreshOrchestrationHelper professionalRefreshOrchestrationHelper;
-    @MockBean
-    private CacheManager cacheManager;
-    @MockBean
-    JudicialBookingService judicialBookingService;
-    @MockBean
-    RoleAssignmentService roleAssignmentService;
-    @MockBean
-    PersistenceService persistenceService;
-    @MockBean
-    ProcessEventTracker processEventTracker;
+    private final CRDService crdService = Mockito.mock(CRDService.class);
+    private final JRDService jrdService = Mockito.mock(JRDService.class);
+    private final PrdService prdService = Mockito.mock(PrdService.class);
+    private final UserRefreshQueueRepository userRefreshQueueRepository =
+            Mockito.mock(UserRefreshQueueRepository.class);
+    private final SecurityUtils securityUtils = Mockito.mock(SecurityUtils.class);
+    private final ProfessionalRefreshOrchestrationHelper professionalRefreshOrchestrationHelper =
+            Mockito.mock(ProfessionalRefreshOrchestrationHelper.class);
+    private final CacheManager cacheManager = Mockito.mock(CacheManager.class);
+    private final JudicialBookingService judicialBookingService = Mockito.mock(JudicialBookingService.class);
+    private final RoleAssignmentService roleAssignmentService = Mockito.mock(RoleAssignmentService.class);
+    private final PersistenceService persistenceService = Mockito.mock(PersistenceService.class);
+    private final ProcessEventTracker processEventTracker = Mockito.mock(ProcessEventTracker.class);
+
+    @Bean
+    @Primary
+    CRDService crdService() {
+        return crdService;
+    }
+
+    @Bean
+    @Primary
+    JRDService jrdService() {
+        return jrdService;
+    }
+
+    @Bean
+    @Primary
+    PrdService prdService() {
+        return prdService;
+    }
+
+    @Bean
+    @Primary
+    UserRefreshQueueRepository userRefreshQueueRepository() {
+        return userRefreshQueueRepository;
+    }
+
+    @Bean
+    @Primary
+    SecurityUtils securityUtils() {
+        return securityUtils;
+    }
+
+    @Bean
+    @Primary
+    ProfessionalRefreshOrchestrationHelper professionalRefreshOrchestrationHelper() {
+        return professionalRefreshOrchestrationHelper;
+    }
+
+    @Bean
+    @Primary
+    CacheManager cacheManager() {
+        return cacheManager;
+    }
+
+    @Bean
+    @Primary
+    JudicialBookingService judicialBookingService() {
+        return judicialBookingService;
+    }
+
+    @Bean
+    @Primary
+    RoleAssignmentService roleAssignmentService() {
+        return roleAssignmentService;
+    }
+
+    @Bean
+    @Primary
+    PersistenceService persistenceService() {
+        return persistenceService;
+    }
+
+    @Bean
+    @Primary
+    ProcessEventTracker processEventTracker() {
+        return processEventTracker;
+    }
 
     private KieServices kieServices = KieServices.Factory.get();
 

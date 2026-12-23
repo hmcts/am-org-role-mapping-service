@@ -2,7 +2,7 @@ package uk.gov.hmcts.reform.orgrolemapping.befta;
 
 import io.restassured.RestAssured;
 import io.restassured.response.Response;
-import org.apache.http.HttpStatus;
+import org.springframework.http.HttpStatus;
 import uk.gov.hmcts.befta.TestAutomationConfig;
 import uk.gov.hmcts.befta.featuretoggle.FeatureToggleService;
 import uk.gov.hmcts.befta.util.EnvironmentVariableUtils;
@@ -19,7 +19,7 @@ public class OrmFeatureToggleService implements FeatureToggleService<String, Boo
             + EnvironmentVariableUtils.getRequiredVariable("EXTERNAL_FLAG_QUERY_PATH") + flagId;
         Response response = RestAssured.get(path);
 
-        if (response.getStatusCode() == HttpStatus.SC_OK) {
+        if (response.getStatusCode() == HttpStatus.OK.value()) {
             return response.getBody().as(Boolean.class);
         } else {
             throw new RuntimeException(

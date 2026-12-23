@@ -1,7 +1,8 @@
 package uk.gov.hmcts.reform.orgrolemapping.scheduler;
 
-import com.fasterxml.jackson.core.type.TypeReference;
+import tools.jackson.core.type.TypeReference;
 import com.github.tomakehurst.wiremock.admin.model.ServeEventQuery;
+import com.github.tomakehurst.wiremock.client.MappingBuilder;
 import com.github.tomakehurst.wiremock.http.HttpHeader;
 import com.github.tomakehurst.wiremock.http.HttpHeaders;
 import com.github.tomakehurst.wiremock.http.LoggedResponse;
@@ -12,7 +13,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.CollectionUtils;
 import org.junit.jupiter.api.BeforeEach;
 import org.mockito.InjectMocks;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.context.TestPropertySource;
@@ -27,9 +28,14 @@ import uk.gov.hmcts.reform.orgrolemapping.monitoring.models.EndStatus;
 import uk.gov.hmcts.reform.orgrolemapping.oidc.IdamRepository;
 import uk.gov.hmcts.reform.orgrolemapping.util.SecurityUtils;
 
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 import static com.github.tomakehurst.wiremock.client.WireMock.aResponse;
@@ -94,20 +100,23 @@ abstract class BaseSchedulerTestIntegration extends BaseTestIntegration {
 
     public static final UUID STUB_ID_PRD_RETRIEVE_USERSBYORG
         = UUID.fromString("8468dbb3-14b9-4fd2-b9d8-0620a8fc1e94");
+    public static final UUID STUB_ID_PRD_RETRIEVE_USERSBYORG_FAILED
+        = UUID.fromString("8468dbb3-14b9-4fd2-b9d8-0620a8fc1e95");
 
     public static final UUID STUB_ID_PRD_RETRIEVE_ORGANISATIONS
         = UUID.fromString("f4f89a01-39fb-48ca-9c2a-a49f749d07af");
 
     protected final JsonHelper jsonHelper = new JsonHelper();
     protected final WiremockFixtures wiremockFixtures = new WiremockFixtures();
+    private final Map<UUID, Set<UUID>> stubIdsByFamily = new HashMap<>();
 
     @InjectMocks
     private SecurityUtils securityUtils;
 
-    @MockBean
+    @MockitoBean
     private AuthTokenGenerator authTokenGenerator;
 
-    @MockBean
+    @MockitoBean
     private IdamRepository idamRepository;
 
     @BeforeEach
@@ -119,6 +128,7 @@ abstract class BaseSchedulerTestIntegration extends BaseTestIntegration {
         doReturn(DUMMY_AUTH_TOKEN).when(idamRepository).getUserToken();
         doReturn(DUMMY_S2S_TOKEN).when(authTokenGenerator).generate();
 
+        clearTrackedStubMappings();
         wiremockFixtures.resetRequests();
     }
 
@@ -149,8 +159,19 @@ abstract class BaseSchedulerTestIntegration extends BaseTestIntegration {
 
     }
 
-    protected List<ServeEvent> logWiremockPostCalls(UUID stubId) {
-        var allServeEvents = WIRE_MOCK_SERVER.getServeEvents(ServeEventQuery.forStubMapping(stubId)).getServeEvents();
+    protected List<ServeEvent> logWiremockPostCalls(UUID... stubIds) {
+        Set<UUID> resolvedIds = new LinkedHashSet<>();
+        for (UUID stubId : stubIds) {
+            resolvedIds.add(stubId);
+            resolvedIds.addAll(stubIdsByFamily.getOrDefault(stubId, Set.of()));
+        }
+        List<ServeEvent> allServeEvents = new ArrayList<>();
+        for (UUID stubId : resolvedIds) {
+            allServeEvents.addAll(
+                WIRE_MOCK_SERVER.getServeEvents(ServeEventQuery.forStubMapping(stubId)).getServeEvents());
+        }
+        allServeEvents.sort(Comparator.comparing(
+            (ServeEvent event) -> event.getRequest().getLoggedDate()).reversed());
         log.info("#####################################################");
 
         int counter = 0;
@@ -204,7 +225,7 @@ abstract class BaseSchedulerTestIntegration extends BaseTestIntegration {
         int httpStatus = EndStatus.FAILED.equals(endStatus)
                 ? HttpStatus.UNAUTHORIZED.value() : HttpStatus.OK.value();
 
-        WIRE_MOCK_SERVER.stubFor(post(urlPathMatching(
+        stubForReplacingId(STUB_ID_RAS_CREATE_ROLEASSIGNMENTS, post(urlPathMatching(
                 "/am/role-assignments"))
                 .withId(STUB_ID_RAS_CREATE_ROLEASSIGNMENTS)
                 .willReturn(aResponse()
@@ -232,9 +253,10 @@ abstract class BaseSchedulerTestIntegration extends BaseTestIntegration {
             .plus(new HttpHeader(SEARCH_AFTER, searchAfter != null ? searchAfter : ""))
             .plus(new HttpHeader(LAST_RECORD_IN_PAGE, lastRecordInPage != null ? lastRecordInPage : ""));
 
-        WIRE_MOCK_SERVER.stubFor(get(urlPathMatching(
+        UUID stubId = stubIdForPage(STUB_ID_PRD_RETRIEVE_USERS, searchAfter);
+        stubForFamily(STUB_ID_PRD_RETRIEVE_USERS, stubId, get(urlPathMatching(
             "/refdata/internal/v1/organisations/users"))
-            .withId(STUB_ID_PRD_RETRIEVE_USERS)
+            .withId(stubId)
             .withQueryParam("pageSize", equalTo(TEST_PAGE_SIZE))
             .withQueryParam("searchAfter", searchAfter != null ? equalTo(searchAfter) : absent())
             .willReturn(aResponse()
@@ -258,7 +280,7 @@ abstract class BaseSchedulerTestIntegration extends BaseTestIntegration {
                 .plus(new HttpHeader(CONTENT_TYPE, APPLICATION_JSON_VALUE))
                 .plus(new HttpHeader("userId", userId));
 
-        WIRE_MOCK_SERVER.stubFor(get(urlPathMatching(
+        stubForReplacingId(STUB_ID_PRD_REFRESH_USER, get(urlPathMatching(
                 "/refdata/internal/v1/organisations/users"))
                 .withId(STUB_ID_PRD_REFRESH_USER)
                 .withQueryParam("userId", equalTo(userId))
@@ -275,7 +297,7 @@ abstract class BaseSchedulerTestIntegration extends BaseTestIntegration {
         HttpHeaders headers = new HttpHeaders()
             .plus(new HttpHeader(CONTENT_TYPE, APPLICATION_JSON_VALUE));
 
-        WIRE_MOCK_SERVER.stubFor(get(urlPathMatching(
+        stubForReplacingId(STUB_ID_PRD_REFRESH_USER, get(urlPathMatching(
             "/refdata/internal/v1/organisations/users"))
             .withId(STUB_ID_PRD_REFRESH_USER)
             .withQueryParam("userId", equalTo(userId))
@@ -304,7 +326,7 @@ abstract class BaseSchedulerTestIntegration extends BaseTestIntegration {
             .plus(new HttpHeader(MORE_AVAILABLE, moreAvailable));
 
         if (EndStatus.SUCCESS.equals(endStatus)) {
-            WIRE_MOCK_SERVER.stubFor(post(urlPathMatching(
+            stubForReplacingId(STUB_ID_PRD_RETRIEVE_USERSBYORG, post(urlPathMatching(
                     "/refdata/internal/v2/organisations/users"))
                     .withId(STUB_ID_PRD_RETRIEVE_USERSBYORG)
                     .withQueryParam("pageSize", equalTo(TEST_PAGE_SIZE))
@@ -313,7 +335,7 @@ abstract class BaseSchedulerTestIntegration extends BaseTestIntegration {
                             .withHeaders(headers)
                             .withBody(body)));
         } else if (EndStatus.FAILED.equals(endStatus)) {
-            WIRE_MOCK_SERVER.stubFor(post(urlPathMatching(
+            stubForReplacingId(STUB_ID_PRD_RETRIEVE_USERSBYORG, post(urlPathMatching(
                     "/refdata/internal/v2/organisations/users"))
                     .withId(STUB_ID_PRD_RETRIEVE_USERSBYORG)
                     .withQueryParam("pageSize", equalTo(TEST_PAGE_SIZE))
@@ -322,7 +344,7 @@ abstract class BaseSchedulerTestIntegration extends BaseTestIntegration {
                             .withHeaders(headers)
                             .withBody(body)));
         } else if (EndStatus.PARTIAL_SUCCESS.equals(endStatus)) {
-            WIRE_MOCK_SERVER.stubFor(post(urlPathMatching(
+            stubForReplacingId(STUB_ID_PRD_RETRIEVE_USERSBYORG, post(urlPathMatching(
                     "/refdata/internal/v2/organisations/users"))
                     .withId(STUB_ID_PRD_RETRIEVE_USERSBYORG)
                     .withQueryParam("pageSize", equalTo(TEST_PAGE_SIZE))
@@ -333,9 +355,9 @@ abstract class BaseSchedulerTestIntegration extends BaseTestIntegration {
                             .withStatus(HttpStatus.OK.value())
                             .withHeaders(headers)
                             .withBody(body)));
-            WIRE_MOCK_SERVER.stubFor(post(urlPathMatching(
-                    "/refdata/internal/v2/organisations/users"))
-                    .withId(STUB_ID_PRD_RETRIEVE_USERSBYORG)
+            stubForFamily(STUB_ID_PRD_RETRIEVE_USERSBYORG, STUB_ID_PRD_RETRIEVE_USERSBYORG_FAILED,
+                    post(urlPathMatching("/refdata/internal/v2/organisations/users"))
+                    .withId(STUB_ID_PRD_RETRIEVE_USERSBYORG_FAILED)
                     .withQueryParam("pageSize", equalTo(TEST_PAGE_SIZE))
                     .withRequestBody(equalToJson("""
                             {"organisationIdentifiers": ["4"]}
@@ -372,7 +394,7 @@ abstract class BaseSchedulerTestIntegration extends BaseTestIntegration {
     }
 
     protected void stubCcdRetrieveAccessTypes(String body) {
-        WIRE_MOCK_SERVER.stubFor(post(urlPathMatching("/retrieve-access-types"))
+        stubForReplacingId(STUB_ID_CCD_RETRIEVE_ACCESS_TYPES, post(urlPathMatching("/retrieve-access-types"))
             .withId(STUB_ID_CCD_RETRIEVE_ACCESS_TYPES)
             .withName("CCD Retrieve Access Types")
             .willReturn(aResponse()
@@ -394,7 +416,7 @@ abstract class BaseSchedulerTestIntegration extends BaseTestIntegration {
             .plus(new HttpHeader(CONTENT_TYPE, APPLICATION_JSON_VALUE))
             .plus(new HttpHeader(MORE_AVAILABLE, moreAvailable));
 
-        WIRE_MOCK_SERVER.stubFor(get(urlPathMatching(
+        stubForReplacingId(STUB_ID_PRD_RETRIEVE_ORGANISATIONS, get(urlPathMatching(
             "/refdata/internal/v1/organisations"))
             .withId(STUB_ID_PRD_RETRIEVE_ORGANISATIONS)
             .willReturn(aResponse()
@@ -422,15 +444,38 @@ abstract class BaseSchedulerTestIntegration extends BaseTestIntegration {
             .plus(new HttpHeader(SEARCH_AFTER, searchAfter != null ? searchAfter : ""))
             .plus(new HttpHeader(LAST_RECORD_IN_PAGE, lastRecordInPage != null ? lastRecordInPage : ""));
 
-        WIRE_MOCK_SERVER.stubFor(post(urlPathMatching(
+        UUID stubId = stubIdForPage(STUB_ID_PRD_RETRIEVE_ORGANISATIONS, searchAfter);
+        stubForFamily(STUB_ID_PRD_RETRIEVE_ORGANISATIONS, stubId, post(urlPathMatching(
             "/refdata/internal/v1/organisations/getOrganisationsByProfile"))
-            .withId(STUB_ID_PRD_RETRIEVE_ORGANISATIONS)
+            .withId(stubId)
             .withQueryParam("pageSize", equalTo(TEST_PAGE_SIZE))
             .withQueryParam("searchAfter", searchAfter != null ? equalTo(searchAfter) : absent())
             .willReturn(aResponse()
                 .withStatus(HttpStatus.OK.value())
                 .withHeaders(headers)
                 .withBody(body)));
+    }
+
+    private void stubForReplacingId(UUID id, MappingBuilder mappingBuilder) {
+        stubForFamily(id, id, mappingBuilder);
+    }
+
+    private void stubForFamily(UUID familyId, UUID stubId, MappingBuilder mappingBuilder) {
+        stubIdsByFamily.computeIfAbsent(familyId, key -> new LinkedHashSet<>()).add(stubId);
+        WIRE_MOCK_SERVER.removeStubMapping(stubId);
+        WIRE_MOCK_SERVER.stubFor(mappingBuilder);
+    }
+
+    private UUID stubIdForPage(UUID familyId, String searchAfter) {
+        if (searchAfter == null) {
+            return familyId;
+        }
+        return UUID.nameUUIDFromBytes((familyId + "|" + searchAfter).getBytes(StandardCharsets.UTF_8));
+    }
+
+    private void clearTrackedStubMappings() {
+        stubIdsByFamily.values().forEach(ids -> ids.forEach(WIRE_MOCK_SERVER::removeStubMapping));
+        stubIdsByFamily.clear();
     }
 
 }

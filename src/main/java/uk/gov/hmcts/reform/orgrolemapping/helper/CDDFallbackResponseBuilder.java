@@ -1,6 +1,7 @@
 package uk.gov.hmcts.reform.orgrolemapping.helper;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.ObjectMapper;
 import uk.gov.hmcts.reform.orgrolemapping.controller.advice.exception.BadRequestException;
 import uk.gov.hmcts.reform.orgrolemapping.domain.model.AccessTypesResponse;
 
@@ -19,7 +20,7 @@ public class CDDFallbackResponseBuilder {
 
     public static AccessTypesResponse buildAccessTypesResponse(String resource) {
         try {
-            ObjectMapper objectMapper = new ObjectMapper();
+            ObjectMapper objectMapper = JsonMapper.builder().build();
             return objectMapper.readValue(
                 new File(RESOURCES_PATH + resource),
                 AccessTypesResponse.class);

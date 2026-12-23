@@ -1,6 +1,6 @@
 package uk.gov.hmcts.reform.orgrolemapping.controller;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
+import tools.jackson.core.JacksonException;
 import jakarta.inject.Inject;
 import jakarta.validation.constraints.NotNull;
 import org.apache.commons.lang3.ArrayUtils;
@@ -20,7 +20,7 @@ import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
@@ -30,8 +30,7 @@ import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
-import org.springframework.util.LinkedMultiValueMap;
-import org.springframework.util.MultiValueMap;
+import org.springframework.http.HttpHeaders;
 import org.springframework.web.context.WebApplicationContext;
 import uk.gov.hmcts.reform.orgrolemapping.controller.advice.exception.UnauthorizedServiceException;
 import uk.gov.hmcts.reform.orgrolemapping.controller.testingsupport.domain.RefreshJob;
@@ -132,25 +131,25 @@ public class RefreshControllerRefreshJobIntegrationTest extends BaseTestIntegrat
     @Inject
     private WebApplicationContext wac;
 
-    @MockBean
+    @MockitoBean
     private PRDFeignClient prdFeignClient;
 
-    @MockBean
+    @MockitoBean
     private CRDFeignClient crdFeignClient;
 
-    @MockBean
+    @MockitoBean
     private JRDFeignClient jrdFeignClient;
 
-    @MockBean
+    @MockitoBean
     private JBSFeignClient jbsFeignClient;
 
-    @MockBean
+    @MockitoBean
     private RASFeignClient rasFeignClient;
 
-    @MockBean
+    @MockitoBean
     private RequestMappingService<UserAccessProfile> requestMappingService;
 
-    @MockBean
+    @MockitoBean
     private SecurityUtils securityUtils;
 
     @Mock
@@ -614,13 +613,12 @@ public class RefreshControllerRefreshJobIntegrationTest extends BaseTestIntegrat
 
     @NotNull
     private ResponseEntity<List<CaseWorkerProfilesResponse>> buildUserProfileResponse() {
-        MultiValueMap<String, String> headers = new LinkedMultiValueMap<>();
+        HttpHeaders headers = new HttpHeaders();
         headers.add("total_records", "2");
-        return new ResponseEntity<>(IntTestDataBuilder
+        return ResponseEntity.ok().headers(headers).body(IntTestDataBuilder
                 .buildListOfUserProfilesResponse("IAC", false, "1", "2", ROLE_NAME_STCW,
                         ROLE_NAME_TCW, true, true, false,
-                        true, "BFA1", "BFA2", false),
-                headers, HttpStatus.OK);
+                        true, "BFA1", "BFA2", false));
     }
 
     private void mockCRDService() {
@@ -732,7 +730,7 @@ public class RefreshControllerRefreshJobIntegrationTest extends BaseTestIntegrat
         return refreshJob.getStatus().equals(status);
     }
 
-    private byte[] createUserRequestContent(String[] userIds) throws JsonProcessingException {
+    private byte[] createUserRequestContent(String[] userIds) throws JacksonException {
         if (userIds == null) {
             return null;
         }
