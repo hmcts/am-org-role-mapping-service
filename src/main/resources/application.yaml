@@ -58,9 +58,11 @@ spring:
     allow-bean-definition-overriding: true
     allow-circular-references: true
   jackson:
+    use-jackson2-defaults: true
     default-property-inclusion: NON_NULL
-    serialization:
-      WRITE_DATES_AS_TIMESTAMPS: false
+    datatype:
+      datetime:
+        WRITE_DATES_AS_TIMESTAMPS: false
   jpa:
     database-platform: org.hibernate.dialect.PostgreSQLDialect
     open-in-view: false

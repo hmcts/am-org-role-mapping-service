@@ -1,8 +1,8 @@
 package uk.gov.hmcts.reform.orgrolemapping.helper;
 
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.JsonNode;
 import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.util.CollectionUtils;
@@ -103,7 +103,7 @@ public class AssignmentRequestBuilder {
         try (var inputStream =
                      AssignmentRequestBuilder.class.getClassLoader().getResourceAsStream(fileName)) {
             assert inputStream != null;
-            return new ObjectMapper().readValue(inputStream, new TypeReference<>() {
+            return JsonMapper.builder().build().readValue(inputStream, new TypeReference<>() {
             });
 
         } catch (Exception e) {

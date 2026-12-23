@@ -1,16 +1,15 @@
 package uk.gov.hmcts.reform.refdata;
 
+import tools.jackson.databind.json.JsonMapper;
 import au.com.dius.pact.consumer.dsl.DslPart;
 import au.com.dius.pact.consumer.dsl.PactDslWithProvider;
 import au.com.dius.pact.consumer.junit5.PactConsumerTestExt;
 import au.com.dius.pact.consumer.junit5.PactTestFor;
+import au.com.dius.pact.core.model.PactSpecVersion;
 import au.com.dius.pact.core.model.RequestResponsePact;
 import au.com.dius.pact.core.model.annotations.Pact;
-import au.com.dius.pact.core.model.annotations.PactFolder;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import org.apache.http.client.fluent.Executor;
-import org.junit.After;
+import au.com.dius.pact.core.model.annotations.PactDirectory;
+import tools.jackson.core.JacksonException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
@@ -18,31 +17,37 @@ import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
-import org.springframework.boot.autoconfigure.jdbc.DataSourceAutoConfiguration;
+import org.springframework.boot.jdbc.autoconfigure.DataSourceAutoConfiguration;
 import org.springframework.http.ResponseEntity;
 import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
+import uk.gov.hmcts.reform.idam.client.IdamClient;
 import uk.gov.hmcts.reform.orgrolemapping.domain.model.UsersByOrganisationRequest;
 import uk.gov.hmcts.reform.orgrolemapping.domain.model.UsersByOrganisationResponse;
 import uk.gov.hmcts.reform.orgrolemapping.feignclients.PRDFeignClient;
 
 import java.util.List;
 
-import static io.pactfoundation.consumer.dsl.LambdaDsl.newJsonBody;
+import static au.com.dius.pact.consumer.dsl.LambdaDsl.newJsonBody;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 @ExtendWith(SpringExtension.class)
 @ExtendWith(PactConsumerTestExt.class)
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
-@PactFolder("pacts")
-@PactTestFor(providerName = "referenceData_professionalInternalUsersV2", port = "8090")
+@PactDirectory("pacts")
+@PactTestFor(
+    providerName = "referenceData_professionalInternalUsersV2",
+    port = "8090",
+    pactVersion = PactSpecVersion.V3
+)
 @ContextConfiguration(classes = {RefDataConsumerApplication.class})
 @TestPropertySource(properties = {
     "feign.client.config.crdclient.url=http://localhost:8991",
-    "feign.client.config.prdClient.url=http://localhost:8090"
+    "feign.client.config.prdClient.url=http://localhost:8090",
+    "spring.cache.type=none"
 })
-@EnableAutoConfiguration(exclude = {DataSourceAutoConfiguration.class})
+@EnableAutoConfiguration(exclude = {DataSourceAutoConfiguration.class, IdamClient.class})
 public class RefDataProfessionalUserInternalConsumerTestV2 {
 
     private static final String PRD_GET_USERS_IN_ORGS_URL
@@ -59,10 +64,6 @@ public class RefDataProfessionalUserInternalConsumerTestV2 {
         Thread.sleep(2000);
     }
 
-    @After
-    public void teardown() {
-        Executor.closeIdleConnections();
-    }
 
     @Disabled
     @Test
@@ -78,7 +79,7 @@ public class RefDataProfessionalUserInternalConsumerTestV2 {
     @Disabled
     @Pact(provider = "referenceData_professionalInternalUsersV2", consumer = "accessMgmt_orgRoleMapping")
     public RequestResponsePact getUsersByOrganisationIdentifiersWithPageSizeAndSearchAfter(PactDslWithProvider builder)
-            throws JsonProcessingException {
+            throws JacksonException {
         return builder
                 .given("A page size, list of organisation identifiers and search after for a PRD internal "
                         + "user request")
@@ -87,7 +88,7 @@ public class RefDataProfessionalUserInternalConsumerTestV2 {
                 .query("&pageSize=" + PAGE_SIZE
                         + "&searchAfterOrg=" + SEARCH_AFTER_ORG
                         + "&searchAfterUser=" + SEARCH_AFTER_USER)
-                .body(new ObjectMapper().writeValueAsString(
+                .body(JsonMapper.builder().build().writeValueAsString(
                         createRequestBody()
                 ))
                 .method("POST")
@@ -111,14 +112,14 @@ public class RefDataProfessionalUserInternalConsumerTestV2 {
     @Disabled
     @Pact(provider = "referenceData_professionalInternalUsersV2", consumer = "accessMgmt_orgRoleMapping")
     public RequestResponsePact getUsersByOrganisationIdentifiersWithPageSizeAndNoSearchAfter(
-            PactDslWithProvider builder) throws JsonProcessingException {
+            PactDslWithProvider builder) throws JacksonException {
         return builder
                 .given("A page size, list of organisation identifiers and no search after for a PRD internal "
                         + "user request")
                 .uponReceiving("A request for organisations")
                 .path(PRD_GET_USERS_IN_ORGS_URL)
                 .query("&pageSize=" + PAGE_SIZE)
-                .body(new ObjectMapper().writeValueAsString(
+                .body(JsonMapper.builder().build().writeValueAsString(
                         createRequestBody()
                 ))
                 .method("POST")

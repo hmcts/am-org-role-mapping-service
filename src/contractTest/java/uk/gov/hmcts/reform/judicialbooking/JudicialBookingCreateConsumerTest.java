@@ -5,43 +5,46 @@ import au.com.dius.pact.consumer.dsl.DslPart;
 import au.com.dius.pact.consumer.dsl.PactDslWithProvider;
 import au.com.dius.pact.consumer.junit5.PactConsumerTestExt;
 import au.com.dius.pact.consumer.junit5.PactTestFor;
+import au.com.dius.pact.core.model.PactSpecVersion;
 import au.com.dius.pact.core.model.RequestResponsePact;
 import au.com.dius.pact.core.model.annotations.Pact;
-import au.com.dius.pact.core.model.annotations.PactFolder;
+import au.com.dius.pact.core.model.annotations.PactDirectory;
 import com.google.common.collect.Maps;
 import io.restassured.http.ContentType;
 import jakarta.validation.constraints.NotNull;
 import net.serenitybdd.rest.SerenityRest;
-import org.apache.http.client.fluent.Executor;
 import org.assertj.core.api.Assertions;
 import org.json.JSONException;
 import org.json.JSONObject;
-import org.junit.After;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
-import org.springframework.boot.autoconfigure.jdbc.DataSourceAutoConfiguration;
+import org.springframework.boot.jdbc.autoconfigure.DataSourceAutoConfiguration;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
+import uk.gov.hmcts.reform.idam.client.IdamClient;
 
 import java.util.Map;
 
-import static io.pactfoundation.consumer.dsl.LambdaDsl.newJsonBody;
+import static au.com.dius.pact.consumer.dsl.LambdaDsl.newJsonBody;
 
 @ExtendWith(PactConsumerTestExt.class)
 @ExtendWith(SpringExtension.class)
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
-@PactTestFor(providerName = "am_judicialBooking_create")
-@PactFolder("pacts")
+@PactTestFor(providerName = "am_judicialBooking_create", pactVersion = PactSpecVersion.V3)
+@PactDirectory("pacts")
 @ContextConfiguration(classes = {JudicialBookingConsumerApplication.class})
-@TestPropertySource(properties = {"feign.client.config.jbsClient.url=http://localhost:4097"})
-@EnableAutoConfiguration(exclude = {DataSourceAutoConfiguration.class})
+@TestPropertySource(properties = {
+    "feign.client.config.jbsClient.url=http://localhost:4097",
+    "spring.cache.type=none"
+})
+@EnableAutoConfiguration(exclude = {DataSourceAutoConfiguration.class, IdamClient.class})
 public class JudicialBookingCreateConsumerTest {
 
     private static final String JUDICIAL_BOOKING_CREATE_URL = "/am/bookings";
@@ -54,10 +57,6 @@ public class JudicialBookingCreateConsumerTest {
         Thread.sleep(2000);
     }
 
-    @After
-    public void teardown() {
-        Executor.closeIdleConnections();
-    }
 
     private HttpHeaders getHttpHeaders() {
         var headers = new HttpHeaders();
@@ -123,7 +122,7 @@ public class JudicialBookingCreateConsumerTest {
         var actualResponseBody =
                 SerenityRest
                         .given()
-                        .headers(getHttpHeaders())
+                        .headers(getHttpHeaders().toSingleValueMap())
                         .body(createJudicialBookingsCreateRequest())
                         .contentType(ContentType.fromContentType(CONTENT_TYPE))
                         .post(mockServer.getUrl() + JUDICIAL_BOOKING_CREATE_URL)

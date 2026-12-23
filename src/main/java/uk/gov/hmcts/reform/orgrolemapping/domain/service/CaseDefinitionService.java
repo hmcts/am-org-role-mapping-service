@@ -1,8 +1,8 @@
 package uk.gov.hmcts.reform.orgrolemapping.domain.service;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.ObjectMapper;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -77,7 +77,7 @@ public class CaseDefinitionService {
         try {
             return MAPPER.readValue(localAccessTypes, new TypeReference<>() {
             });
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             throw new ServiceException(String.format("Unable to serialize access types %s", localAccessTypes), e);
         }
 
@@ -99,7 +99,7 @@ public class CaseDefinitionService {
             String ccdAccessTypesString;
             try {
                 ccdAccessTypesString = objectMapper.writeValueAsString(ccdAccessTypes);
-            } catch (JsonProcessingException e) {
+            } catch (JacksonException e) {
                 throw new ServiceException(String.format("Unable to serialize access types %s", ccdAccessTypes), e);
             }
 

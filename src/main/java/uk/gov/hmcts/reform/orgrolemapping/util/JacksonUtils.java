@@ -1,18 +1,18 @@
 package uk.gov.hmcts.reform.orgrolemapping.util;
 
-import com.fasterxml.jackson.core.JsonParser;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.DeserializationFeature;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.MapperFeature;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.SerializationFeature;
-import com.fasterxml.jackson.databind.json.JsonMapper;
-import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import jakarta.inject.Named;
 import jakarta.inject.Singleton;
 import lombok.SneakyThrows;
+import tools.jackson.core.JacksonException;
+import tools.jackson.core.json.JsonReadFeature;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.DeserializationFeature;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.MapperFeature;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.cfg.ConstructorDetector;
+import tools.jackson.databind.cfg.DateTimeFeature;
+import tools.jackson.databind.json.JsonMapper;
 import uk.gov.hmcts.reform.orgrolemapping.controller.advice.exception.ServiceException;
 import uk.gov.hmcts.reform.orgrolemapping.domain.model.AssignmentRequest;
 import uk.gov.hmcts.reform.orgrolemapping.domain.model.CaseWorkerProfile;
@@ -38,11 +38,15 @@ public class JacksonUtils {
     }
 
     public static final ObjectMapper MAPPER = JsonMapper.builder()
-            .configure(MapperFeature.DEFAULT_VIEW_INCLUSION, true)
-            .configure(JsonParser.Feature.ALLOW_UNQUOTED_FIELD_NAMES, true)
-            .configure(JsonParser.Feature.ALLOW_SINGLE_QUOTES, true)
-            .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false).build()
-            .registerModule(new JavaTimeModule()).disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
+            .enable(MapperFeature.DEFAULT_VIEW_INCLUSION)
+            .enable(JsonReadFeature.ALLOW_UNQUOTED_PROPERTY_NAMES)
+            .enable(JsonReadFeature.ALLOW_SINGLE_QUOTES)
+            .disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
+            .disable(DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES)
+            .disable(DateTimeFeature.WRITE_DATES_AS_TIMESTAMPS)
+            .constructorDetector(
+                    ConstructorDetector.DEFAULT.withAllowImplicitWithDefaultConstructor(false))
+            .build();
 
     @SneakyThrows
     public static String writeValueAsPrettyJson(Object input) {
@@ -54,8 +58,7 @@ public class JacksonUtils {
         });
     }
 
-    public static AssignmentRequest readValue(String content) throws JsonProcessingException {
-        MAPPER.registerModule(new JavaTimeModule());
+    public static AssignmentRequest readValue(String content) throws JacksonException {
         return MAPPER.readValue(content, new TypeReference<>() {
         });
     }
@@ -105,26 +108,24 @@ public class JacksonUtils {
     }
 
     public static RestructuredAccessTypes getRestructuredAccessTypes(String content)
-            throws JsonProcessingException {
+            throws JacksonException {
         // If there is no content then return an empty object.
         if (content == null || content.replace(" ","").replace("[]","").replace("{}","").isEmpty()) {
             return RestructuredAccessTypes.builder()
                     .organisationProfiles(Collections.emptySet())
                     .build();
         }
-        MAPPER.registerModule(new JavaTimeModule());
         return MAPPER.readValue(content, RestructuredAccessTypes.class);
     }
 
-    public static List<UserAccessType> convertUserAccessTypes(String userAccessType) throws JsonProcessingException {
-        MAPPER.registerModule(new JavaTimeModule());
+    public static List<UserAccessType> convertUserAccessTypes(String userAccessType) throws JacksonException {
         return Arrays.asList(MAPPER.readValue(userAccessType, UserAccessType[].class));
     }
 
     public static String convertObjectToString(Object from) {
         try {
             return MAPPER.writeValueAsString(from);
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             throw new ServiceException("Error occurred when serializing object");
         }
     }

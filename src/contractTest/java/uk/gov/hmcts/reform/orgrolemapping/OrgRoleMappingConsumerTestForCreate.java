@@ -5,27 +5,26 @@ import au.com.dius.pact.consumer.dsl.DslPart;
 import au.com.dius.pact.consumer.dsl.PactDslWithProvider;
 import au.com.dius.pact.consumer.junit5.PactConsumerTestExt;
 import au.com.dius.pact.consumer.junit5.PactTestFor;
+import au.com.dius.pact.core.model.PactSpecVersion;
 import au.com.dius.pact.core.model.RequestResponsePact;
 import au.com.dius.pact.core.model.annotations.Pact;
-import au.com.dius.pact.core.model.annotations.PactFolder;
+import au.com.dius.pact.core.model.annotations.PactDirectory;
 import com.azure.messaging.servicebus.ServiceBusSenderClient;
 import groovy.util.logging.Slf4j;
 import io.restassured.http.ContentType;
 import net.serenitybdd.rest.SerenityRest;
-import org.apache.http.client.fluent.Executor;
 import org.assertj.core.api.Assertions;
 import org.jetbrains.annotations.NotNull;
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
-import org.junit.After;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
@@ -35,15 +34,15 @@ import uk.gov.hmcts.reform.orgrolemapping.servicebus.JRDTopicPublisher;
 
 import java.util.Map;
 
-import static io.pactfoundation.consumer.dsl.LambdaDsl.newJsonBody;
+import static au.com.dius.pact.consumer.dsl.LambdaDsl.newJsonBody;
 import static org.hamcrest.CoreMatchers.equalTo;
 import static org.hamcrest.MatcherAssert.assertThat;
 
 @Slf4j
 @ExtendWith(PactConsumerTestExt.class)
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
-@PactTestFor(providerName = "am_roleAssignment_createAssignment")
-@PactFolder("pacts")
+@PactTestFor(providerName = "am_roleAssignment_createAssignment", pactVersion = PactSpecVersion.V3)
+@PactDirectory("pacts")
 public class OrgRoleMappingConsumerTestForCreate extends BaseTestContract {
 
     private static final String RAS_CREATE_ROLE_ASSIGNMENT_URL = "/am/role-assignments";
@@ -51,16 +50,16 @@ public class OrgRoleMappingConsumerTestForCreate extends BaseTestContract {
     @Autowired
     RASFeignClient rasFeignClient;
 
-    @MockBean
+    @MockitoBean
     JRDTopicPublisher jrdPublisher;
-    @MockBean
+    @MockitoBean
     CRDTopicPublisher crdPublisher;
 
-    @MockBean
+    @MockitoBean
     @Qualifier("crdPublisher")
     ServiceBusSenderClient serviceBusSenderClient;
 
-    @MockBean
+    @MockitoBean
     @Qualifier("jrdPublisher")
     ServiceBusSenderClient serviceBusSenderClientJrd;
 
@@ -69,10 +68,6 @@ public class OrgRoleMappingConsumerTestForCreate extends BaseTestContract {
         Thread.sleep(2000);
     }
 
-    @After
-    void teardown() {
-        Executor.closeIdleConnections();
-    }
 
 
     @Pact(provider = "am_roleAssignment_createAssignment", consumer = "accessMgmt_orgRoleMapping")
@@ -245,7 +240,7 @@ public class OrgRoleMappingConsumerTestForCreate extends BaseTestContract {
         var actualResponseBody =
                 SerenityRest
                         .given()
-                        .headers(getHttpHeaders())
+                        .headers(getHttpHeaders().toSingleValueMap())
                         .contentType(ContentType.JSON)
                         .body(createRoleAssignmentRequest("false"))
                         .post(mockServer.getUrl() + RAS_CREATE_ROLE_ASSIGNMENT_URL)
@@ -267,7 +262,7 @@ public class OrgRoleMappingConsumerTestForCreate extends BaseTestContract {
         var actualResponseBody =
                 SerenityRest
                         .given()
-                        .headers(getHttpHeaders())
+                        .headers(getHttpHeaders().toSingleValueMap())
                         .contentType(ContentType.JSON)
                         .body(createRoleAssignmentRequest("true"))
                         .post(mockServer.getUrl() + RAS_CREATE_ROLE_ASSIGNMENT_URL)
@@ -289,7 +284,7 @@ public class OrgRoleMappingConsumerTestForCreate extends BaseTestContract {
         var actualResponseBody =
                 SerenityRest
                         .given()
-                        .headers(getHttpHeaders())
+                        .headers(getHttpHeaders().toSingleValueMap())
                         .contentType(ContentType.JSON)
                         .body(createRoleAssignmentRequestZeroRole())
                         .post(mockServer.getUrl() + RAS_CREATE_ROLE_ASSIGNMENT_URL)

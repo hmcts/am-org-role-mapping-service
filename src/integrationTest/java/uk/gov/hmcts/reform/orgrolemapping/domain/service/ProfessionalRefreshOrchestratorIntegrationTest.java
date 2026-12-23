@@ -1,6 +1,6 @@
 package uk.gov.hmcts.reform.orgrolemapping.domain.service;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
+import tools.jackson.core.JacksonException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -8,8 +8,8 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.Captor;
 import org.mockito.Mock;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.mock.mockito.MockBean;
-import org.springframework.boot.test.mock.mockito.SpyBean;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
@@ -50,13 +50,13 @@ class ProfessionalRefreshOrchestratorIntegrationTest extends BaseTestIntegration
     private static final String USER_ID = "1234";
     @Autowired
     private ProfessionalRefreshOrchestrator professionalRefreshOrchestrator;
-    @SpyBean
+    @MockitoSpyBean
     private UserRefreshQueueRepository userRefreshQueueRepository;
-    @SpyBean
+    @MockitoSpyBean
     private AccessTypesRepository accessTypesRepository;
-    @MockBean
+    @MockitoBean
     private PRDFeignClient prdFeignClient;
-    @MockBean
+    @MockitoBean
     private RASFeignClient rasFeignClient;
     private final WiremockFixtures wiremockFixtures = new WiremockFixtures();
     @Mock
@@ -68,7 +68,7 @@ class ProfessionalRefreshOrchestratorIntegrationTest extends BaseTestIntegration
     private ArgumentCaptor<AssignmentRequest> assignmentRequestArgumentCaptor;
 
     @BeforeEach
-    void setUp() throws JsonProcessingException {
+    void setUp() throws JacksonException {
         doReturn(authentication).when(securityContext).getAuthentication();
         SecurityContextHolder.setContext(securityContext);
         MockUtils.setSecurityAuthorities(authentication, MockUtils.ROLE_CASEWORKER);

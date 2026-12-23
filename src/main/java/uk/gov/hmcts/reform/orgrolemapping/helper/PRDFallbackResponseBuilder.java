@@ -1,7 +1,7 @@
 package uk.gov.hmcts.reform.orgrolemapping.helper;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.ObjectMapper;
 import uk.gov.hmcts.reform.orgrolemapping.controller.advice.exception.BadRequestException;
 import uk.gov.hmcts.reform.orgrolemapping.domain.model.GetRefreshUserResponse;
 import uk.gov.hmcts.reform.orgrolemapping.domain.model.OrganisationsResponse;
@@ -27,8 +27,7 @@ public class PRDFallbackResponseBuilder {
 
     public static GetRefreshUserResponse buildGetRefreshUsersResponse(String resource) {
         try {
-            ObjectMapper objectMapper = new ObjectMapper();
-            objectMapper.registerModule(new JavaTimeModule());
+            ObjectMapper objectMapper = JsonMapper.builder().build();
             return objectMapper.readValue(
                 new File(RESOURCES_PATH + resource),
                 GetRefreshUserResponse.class);
@@ -45,8 +44,7 @@ public class PRDFallbackResponseBuilder {
 
     public static OrganisationByProfileIdsResponse buildOrganisationByProfileIdsResponse(String resource) {
         try {
-            ObjectMapper objectMapper = new ObjectMapper();
-            objectMapper.registerModule(new JavaTimeModule());
+            ObjectMapper objectMapper = JsonMapper.builder().build();
             return objectMapper.readValue(
                     new File(RESOURCES_PATH + resource),
                     OrganisationByProfileIdsResponse.class);
@@ -59,8 +57,7 @@ public class PRDFallbackResponseBuilder {
 
     public static OrganisationsResponse buildOrganisationsResponse(String resource) {
         try {
-            ObjectMapper objectMapper = new ObjectMapper();
-            objectMapper.registerModule(new JavaTimeModule());
+            ObjectMapper objectMapper = JsonMapper.builder().build();
             return objectMapper.readValue(
                     new File(RESOURCES_PATH + resource),
                     OrganisationsResponse.class);
@@ -71,8 +68,7 @@ public class PRDFallbackResponseBuilder {
 
     public static UsersByOrganisationResponse buildUsersByOrganisationResponse(String resource) {
         try {
-            ObjectMapper objectMapper = new ObjectMapper();
-            objectMapper.registerModule(new JavaTimeModule());
+            ObjectMapper objectMapper = JsonMapper.builder().build();
             return objectMapper.readValue(
                 new File(RESOURCES_PATH + resource),
                 UsersByOrganisationResponse.class);

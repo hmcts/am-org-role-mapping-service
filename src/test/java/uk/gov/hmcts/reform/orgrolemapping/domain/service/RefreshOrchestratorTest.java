@@ -15,7 +15,6 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.util.MultiValueMap;
 import uk.gov.hmcts.reform.orgrolemapping.controller.advice.exception.BadRequestException;
 import uk.gov.hmcts.reform.orgrolemapping.controller.advice.exception.UnauthorizedServiceException;
 import uk.gov.hmcts.reform.orgrolemapping.controller.advice.exception.UnprocessableEntityException;
@@ -210,11 +209,11 @@ class RefreshOrchestratorTest {
 
         List<CaseWorkerProfilesResponse> userProfilesResponseList = new ArrayList<>();
         userProfilesResponseList.add(TestDataBuilder.buildUserProfilesResponse());
-        MultiValueMap<String, String> headers = new HttpHeaders();
+        HttpHeaders headers = new HttpHeaders();
         headers.add("total_records", "4");
 
         ResponseEntity<List<CaseWorkerProfilesResponse>> responseEntity
-                = new ResponseEntity<>(userProfilesResponseList, headers, HttpStatus.OK);
+                = ResponseEntity.ok().headers(headers).body(userProfilesResponseList);
 
 
         doReturn(responseEntity).when(crdService)
@@ -259,11 +258,11 @@ class RefreshOrchestratorTest {
 
         List<CaseWorkerProfilesResponse> userProfilesResponseList = new ArrayList<>();
         userProfilesResponseList.add(TestDataBuilder.buildUserProfilesResponse());
-        MultiValueMap<String, String> headers = new HttpHeaders();
+        HttpHeaders headers = new HttpHeaders();
         headers.add("total_records", "4");
 
         ResponseEntity<List<CaseWorkerProfilesResponse>> responseEntity
-                = new ResponseEntity<>(userProfilesResponseList, headers, HttpStatus.OK);
+                = ResponseEntity.ok().headers(headers).body(userProfilesResponseList);
 
         //TODO NBP but after AM-2902 mergerd into Master
         doReturn(responseEntity).when(crdService)
@@ -457,11 +456,11 @@ class RefreshOrchestratorTest {
 
         List<CaseWorkerProfilesResponse> userProfilesResponseList = new ArrayList<>();
         userProfilesResponseList.add(TestDataBuilder.buildUserProfilesResponse());
-        MultiValueMap<String, String> headers = new HttpHeaders();
+        HttpHeaders headers = new HttpHeaders();
         headers.add("total_records", "4");
 
         ResponseEntity<List<CaseWorkerProfilesResponse>> responseEntity
-                = new ResponseEntity<>(userProfilesResponseList, headers, HttpStatus.OK);
+                = ResponseEntity.ok().headers(headers).body(userProfilesResponseList);
 
 
         doReturn(responseEntity).when(crdService)
@@ -488,11 +487,11 @@ class RefreshOrchestratorTest {
 
         List<CaseWorkerProfilesResponse> userProfilesResponseList = new ArrayList<>();
         userProfilesResponseList.add(TestDataBuilder.buildUserProfilesResponse());
-        MultiValueMap<String, String> headers = new HttpHeaders();
+        HttpHeaders headers = new HttpHeaders();
         headers.add("total_records", "4");
 
         ResponseEntity<List<CaseWorkerProfilesResponse>> responseEntity
-            = new ResponseEntity<>(userProfilesResponseList, headers, HttpStatus.OK);
+            = ResponseEntity.ok().headers(headers).body(userProfilesResponseList);
 
 
         doReturn(responseEntity).when(crdService)
@@ -518,11 +517,11 @@ class RefreshOrchestratorTest {
 
         List<CaseWorkerProfilesResponse> userProfilesResponseList = new ArrayList<>();
         userProfilesResponseList.add(TestDataBuilder.buildUserProfilesResponse());
-        MultiValueMap<String, String> headers = new HttpHeaders();
+        HttpHeaders headers = new HttpHeaders();
         headers.add("total_records", "4");
 
         ResponseEntity<List<CaseWorkerProfilesResponse>> responseEntity
-            = new ResponseEntity<>(userProfilesResponseList, headers, HttpStatus.OK);
+            = ResponseEntity.ok().headers(headers).body(userProfilesResponseList);
 
 
         doReturn(responseEntity).when(crdService)
@@ -547,11 +546,11 @@ class RefreshOrchestratorTest {
 
         List<CaseWorkerProfilesResponse> userProfilesResponseList = new ArrayList<>();
         userProfilesResponseList.add(TestDataBuilder.buildUserProfilesResponse());
-        MultiValueMap<String, String> headers = new HttpHeaders();
+        HttpHeaders headers = new HttpHeaders();
         headers.add("total_records", "3");
 
         ResponseEntity<List<CaseWorkerProfilesResponse>> responseEntity
-            = new ResponseEntity<>(userProfilesResponseList, headers, HttpStatus.OK);
+            = ResponseEntity.ok().headers(headers).body(userProfilesResponseList);
 
 
         doReturn(responseEntity).when(crdService)

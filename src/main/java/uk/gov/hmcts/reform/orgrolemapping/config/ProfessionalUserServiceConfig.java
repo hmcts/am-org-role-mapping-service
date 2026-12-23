@@ -3,8 +3,8 @@ package uk.gov.hmcts.reform.orgrolemapping.config;
 import lombok.Getter;
 import org.springframework.beans.factory.annotation.Value;
 
-import javax.inject.Named;
-import javax.inject.Singleton;
+import jakarta.inject.Named;
+import jakarta.inject.Singleton;
 
 @Getter
 @Named

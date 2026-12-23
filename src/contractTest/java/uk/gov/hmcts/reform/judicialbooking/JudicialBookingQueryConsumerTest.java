@@ -1,40 +1,40 @@
 package uk.gov.hmcts.reform.judicialbooking;
 
+import tools.jackson.databind.json.JsonMapper;
 import au.com.dius.pact.consumer.MockServer;
 import au.com.dius.pact.consumer.dsl.DslPart;
 import au.com.dius.pact.consumer.dsl.PactDslWithProvider;
 import au.com.dius.pact.consumer.junit5.PactConsumerTestExt;
 import au.com.dius.pact.consumer.junit5.PactTestFor;
+import au.com.dius.pact.core.model.PactSpecVersion;
 import au.com.dius.pact.core.model.RequestResponsePact;
 import au.com.dius.pact.core.model.annotations.Pact;
-import au.com.dius.pact.core.model.annotations.PactFolder;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import au.com.dius.pact.core.model.annotations.PactDirectory;
+import tools.jackson.core.JacksonException;
 import com.google.common.collect.Maps;
 import io.restassured.http.ContentType;
 import jakarta.validation.constraints.NotNull;
 import net.serenitybdd.rest.SerenityRest;
-import org.apache.http.client.fluent.Executor;
 import org.assertj.core.api.Assertions;
 import org.json.JSONException;
 import org.json.JSONObject;
-import org.junit.After;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
-import org.springframework.boot.autoconfigure.jdbc.DataSourceAutoConfiguration;
+import org.springframework.boot.jdbc.autoconfigure.DataSourceAutoConfiguration;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
+import uk.gov.hmcts.reform.idam.client.IdamClient;
 import uk.gov.hmcts.reform.orgrolemapping.domain.model.JudicialBookingRequest;
 import uk.gov.hmcts.reform.orgrolemapping.domain.model.UserRequest;
 
-import static io.pactfoundation.consumer.dsl.LambdaDsl.newJsonBody;
+import static au.com.dius.pact.consumer.dsl.LambdaDsl.newJsonBody;
 
 import java.util.List;
 import java.util.Map;
@@ -42,11 +42,14 @@ import java.util.Map;
 @ExtendWith(PactConsumerTestExt.class)
 @ExtendWith(SpringExtension.class)
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
-@PactTestFor(providerName = "am_judicialBooking_query")
-@PactFolder("pacts")
+@PactTestFor(providerName = "am_judicialBooking_query", pactVersion = PactSpecVersion.V3)
+@PactDirectory("pacts")
 @ContextConfiguration(classes = {JudicialBookingConsumerApplication.class})
-@TestPropertySource(properties = {"feign.client.config.jbsClient.url=http://localhost:4097"})
-@EnableAutoConfiguration(exclude = {DataSourceAutoConfiguration.class})
+@TestPropertySource(properties = {
+    "feign.client.config.jbsClient.url=http://localhost:4097",
+    "spring.cache.type=none"
+})
+@EnableAutoConfiguration(exclude = {DataSourceAutoConfiguration.class, IdamClient.class})
 public class JudicialBookingQueryConsumerTest {
 
     private static final String JUDICIAL_BOOKING_QUERY_URL = "/am/bookings/query";
@@ -58,10 +61,6 @@ public class JudicialBookingQueryConsumerTest {
         Thread.sleep(2000);
     }
 
-    @After
-    public void teardown() {
-        Executor.closeIdleConnections();
-    }
 
     private HttpHeaders getHttpHeaders() {
         var headers = new HttpHeaders();
@@ -106,13 +105,13 @@ public class JudicialBookingQueryConsumerTest {
     }
 
     @Pact(provider = "am_judicialBooking_query", consumer = "accessMgmt_orgRoleMapping")
-    public RequestResponsePact executeQueryJudicialBooking(PactDslWithProvider builder) throws JsonProcessingException {
+    public RequestResponsePact executeQueryJudicialBooking(PactDslWithProvider builder) throws JacksonException {
 
         return builder
                 .given("A query request is received with a valid userId passed")
                 .uponReceiving("A query request is received with a valid userId passed")
                 .path(JUDICIAL_BOOKING_QUERY_URL)
-                .body(new ObjectMapper().writeValueAsString(createJudicialBookingsQueryRequest()))
+                .body(JsonMapper.builder().build().writeValueAsString(createJudicialBookingsQueryRequest()))
                 .method(HttpMethod.POST.toString())
                 .willRespondWith()
                 .status(HttpStatus.OK.value())
@@ -128,7 +127,7 @@ public class JudicialBookingQueryConsumerTest {
         var actualResponseBody =
                 SerenityRest
                         .given()
-                        .headers(getHttpHeaders())
+                        .headers(getHttpHeaders().toSingleValueMap())
                         .body(createJudicialBookingsQueryRequest())
                         .contentType(ContentType.JSON)
                         .post(mockServer.getUrl() + JUDICIAL_BOOKING_QUERY_URL)

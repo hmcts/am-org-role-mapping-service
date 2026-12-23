@@ -1,9 +1,9 @@
 package uk.gov.hmcts.reform.orgrolemapping.helper;
 
-import com.fasterxml.jackson.databind.DeserializationFeature;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.PropertyNamingStrategy;
-import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.DeserializationFeature;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.PropertyNamingStrategies;
 import jakarta.validation.constraints.NotNull;
 import lombok.Setter;
 import uk.gov.hmcts.reform.orgrolemapping.controller.advice.exception.BadRequestException;
@@ -196,8 +196,10 @@ public class UserAccessProfileBuilder {
                          UserAccessProfileBuilder.class.getClassLoader()
                                  .getResourceAsStream(resource)) {
                 assert inputStream != null;
-                ObjectMapper objectMapper = getObjectMapper();
-                objectMapper.setPropertyNamingStrategy(PropertyNamingStrategy.LOWER_CAMEL_CASE);
+                ObjectMapper objectMapper = JsonMapper.builder()
+                        .propertyNamingStrategy(PropertyNamingStrategies.LOWER_CAMEL_CASE)
+                        .disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
+                        .build();
                 JudicialBooking judicialBooking = objectMapper.readValue(inputStream, JudicialBooking.class);
                 judicialBooking.setUserId(userId);
                 judicialBookings.add(judicialBooking);
@@ -210,12 +212,10 @@ public class UserAccessProfileBuilder {
 
     @NotNull
     private static ObjectMapper getObjectMapper() {
-        ObjectMapper objectMapper = new ObjectMapper();
-        objectMapper.registerModule(new JavaTimeModule());
-        objectMapper.setPropertyNamingStrategy(new PropertyNamingStrategy.SnakeCaseStrategy());
-        objectMapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
-        return objectMapper;
-
+        return JsonMapper.builder()
+                .propertyNamingStrategy(PropertyNamingStrategies.SNAKE_CASE)
+                .disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
+                .build();
     }
 
 }

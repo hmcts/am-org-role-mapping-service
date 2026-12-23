@@ -1,6 +1,6 @@
 package uk.gov.hmcts.reform.orgrolemapping.controller;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
+import tools.jackson.core.JacksonException;
 import io.restassured.specification.RequestSpecification;
 import net.serenitybdd.annotations.WithTag;
 import net.serenitybdd.annotations.WithTags;
@@ -32,16 +32,16 @@ public abstract class BaseAuthorisedTestIntegration extends BaseTestIntegration 
     protected RequestSpecification getRequestSpecification(String serviceName,
                                                            String actorId,
                                                            HttpHeaders httpHeaders)
-            throws JsonProcessingException, InterruptedException {
+            throws JacksonException, InterruptedException {
         resetWiremockServer(serviceName, actorId);
         return SerenityRest.given()
                 .baseUri(BASEURL)
                 .port(serverPort)
-                .headers(httpHeaders);
+                .headers(httpHeaders.toSingleValueMap());
     }
 
     public static void resetWiremockServer(String serviceName, String actorId)
-            throws JsonProcessingException, InterruptedException {
+            throws JacksonException, InterruptedException {
 
         // Clear the stubs and requests
         WIRE_MOCK_SERVER.resetAll();

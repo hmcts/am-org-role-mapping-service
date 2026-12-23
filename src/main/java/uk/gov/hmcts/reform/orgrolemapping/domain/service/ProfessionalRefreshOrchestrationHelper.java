@@ -1,6 +1,6 @@
 package uk.gov.hmcts.reform.orgrolemapping.domain.service;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
+import tools.jackson.core.JacksonException;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
@@ -134,7 +134,7 @@ public class ProfessionalRefreshOrchestrationHelper {
         List<RoleAssignment> usersRoleAssignments;
         try {
             usersRoleAssignments = prepareRoleAssignments(userRefreshQueue, accessTypes);
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             throw new ServiceException("There was a problem creating an assignment Request", e);
         }
 
@@ -158,7 +158,7 @@ public class ProfessionalRefreshOrchestrationHelper {
     }
 
     private List<RoleAssignment> prepareRoleAssignments(UserRefreshQueueEntity userRefreshQueue,
-                                                        AccessTypesEntity accessTypes) throws JsonProcessingException {
+                                                        AccessTypesEntity accessTypes) throws JacksonException {
         // STEP 2. If user_refresh_queue.deleted != null then halt and return an empty set of role assignments.
         if (isUserRefreshQueueDeleted(userRefreshQueue)) {
             return Collections.emptyList();
@@ -195,7 +195,7 @@ public class ProfessionalRefreshOrchestrationHelper {
     }
 
     protected Map<String, Map<String, List<UserAccessType>>> buildUserAccessTypeMap(
-            UserRefreshQueueEntity userRefreshQueue) throws JsonProcessingException {
+            UserRefreshQueueEntity userRefreshQueue) throws JacksonException {
 
         // Get the list of access types.
         List<UserAccessType> userAccessTypes = JacksonUtils.convertUserAccessTypes(userRefreshQueue.getAccessTypes());

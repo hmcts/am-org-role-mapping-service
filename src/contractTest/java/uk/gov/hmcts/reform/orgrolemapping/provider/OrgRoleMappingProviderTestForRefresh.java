@@ -7,7 +7,7 @@ import au.com.dius.pact.provider.junitsupport.Provider;
 import au.com.dius.pact.provider.junitsupport.State;
 import au.com.dius.pact.provider.junitsupport.loader.PactBroker;
 import au.com.dius.pact.provider.junitsupport.loader.VersionSelector;
-import au.com.dius.pact.provider.spring.junit5.MockMvcTestTarget;
+import au.com.dius.pact.provider.spring.spring7.Spring7MockMvcTestTarget;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.TestTemplate;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -18,8 +18,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
-import org.springframework.util.LinkedMultiValueMap;
-import org.springframework.util.MultiValueMap;
+import org.springframework.http.HttpHeaders;
 import uk.gov.hmcts.reform.orgrolemapping.controller.RefreshController;
 import uk.gov.hmcts.reform.orgrolemapping.domain.service.CRDService;
 import uk.gov.hmcts.reform.orgrolemapping.domain.service.JRDService;
@@ -83,7 +82,7 @@ public class OrgRoleMappingProviderTestForRefresh {
 
     @BeforeEach
     void beforeCreate(PactVerificationContext context) {
-        MockMvcTestTarget testTarget = new MockMvcTestTarget();
+        Spring7MockMvcTestTarget testTarget = new Spring7MockMvcTestTarget();
         //uncomment to force publishing of pacts results to central server
         //System.getProperties().setProperty("pact.verifier.publishResults", "true");
         testTarget.setControllers(new RefreshController(
@@ -104,11 +103,11 @@ public class OrgRoleMappingProviderTestForRefresh {
 
         Mockito.when(securityUtils.getUserId()).thenReturn("5629957f-4dcd-40b8-a0b2-e64ff5898b28");
 
-        MultiValueMap<String, String> headers = new LinkedMultiValueMap<>();
+        HttpHeaders headers = new HttpHeaders();
 
         Mockito.when(jrdService.fetchJudicialProfiles(Mockito.any()))
-                .thenReturn(new ResponseEntity<>(List.of(TestDataBuilder.buildJudicialProfileV2()), headers,
-                        HttpStatus.OK));
+                .thenReturn(ResponseEntity.ok().headers(headers)
+                        .body(List.of(TestDataBuilder.buildJudicialProfileV2())));
 
         Mockito.when(judicialBookingService.fetchJudicialBookings(Mockito.any()))
                 .thenReturn(List.of(TestDataBuilder.buildJudicialBooking()));

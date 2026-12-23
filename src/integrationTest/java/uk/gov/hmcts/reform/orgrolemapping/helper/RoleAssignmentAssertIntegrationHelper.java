@@ -1,6 +1,6 @@
 package uk.gov.hmcts.reform.orgrolemapping.helper;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
+import tools.jackson.core.JacksonException;
 import com.github.tomakehurst.wiremock.verification.LoggedRequest;
 import lombok.extern.slf4j.Slf4j;
 import uk.gov.hmcts.reform.orgrolemapping.domain.model.AssignmentRequest;
@@ -95,7 +95,7 @@ public class RoleAssignmentAssertIntegrationHelper {
         }
     }
 
-    public static String writeValueAsPrettyJson(Object input) throws JsonProcessingException {
+    public static String writeValueAsPrettyJson(Object input) throws JacksonException {
         return MAPPER.writerWithDefaultPrettyPrinter().writeValueAsString(input);
     }
 

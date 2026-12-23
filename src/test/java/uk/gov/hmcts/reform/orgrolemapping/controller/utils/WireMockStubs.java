@@ -1,10 +1,9 @@
 package uk.gov.hmcts.reform.orgrolemapping.controller.utils;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.SerializationFeature;
-import com.fasterxml.jackson.datatype.jdk8.Jdk8Module;
-import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.cfg.DateTimeFeature;
 import com.github.tomakehurst.wiremock.WireMockServer;
 import org.springframework.http.HttpStatus;
 import uk.gov.hmcts.reform.idam.client.models.UserInfo;
@@ -20,10 +19,9 @@ import static uk.gov.hmcts.reform.orgrolemapping.util.KeyGenerator.getRsaJwk;
 
 public class WireMockStubs {
 
-    public static final ObjectMapper OBJECT_MAPPER =
-            new ObjectMapper()
-                .registerModule(new Jdk8Module())
-                .registerModule(new JavaTimeModule()).disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
+    public static final ObjectMapper OBJECT_MAPPER = JsonMapper.builder()
+            .disable(DateTimeFeature.WRITE_DATES_AS_TIMESTAMPS)
+            .build();
 
     public static final String SERVICE_NAME = "xui_webapp";
 
@@ -33,7 +31,7 @@ public class WireMockStubs {
         this.wireMockServer = wireMockServer;
     }
 
-    public void stubIdamConfig() throws JsonProcessingException {
+    public void stubIdamConfig() throws JacksonException {
 
         wireMockServer.stubFor(get(urlPathEqualTo("/o/.well-known/openid-configuration"))
                 .willReturn(aResponse()
@@ -59,7 +57,7 @@ public class WireMockStubs {
                 ));
     }
 
-    public void stubAuthorisationUserInfo(String actorId) throws JsonProcessingException {
+    public void stubAuthorisationUserInfo(String actorId) throws JacksonException {
         wireMockServer.stubFor(get(urlPathEqualTo("/o/userinfo"))
                 .willReturn(aResponse()
                         .withStatus(HttpStatus.OK.value())

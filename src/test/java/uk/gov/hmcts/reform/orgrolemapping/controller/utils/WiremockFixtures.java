@@ -1,13 +1,11 @@
 package uk.gov.hmcts.reform.orgrolemapping.controller.utils;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.datatype.jdk8.Jdk8Module;
-import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 import com.github.tomakehurst.wiremock.client.WireMock;
 import com.nimbusds.jose.JOSEException;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.converter.json.Jackson2ObjectMapperBuilder;
+import tools.jackson.databind.json.JsonMapper;
 import uk.gov.hmcts.reform.idam.client.models.TokenResponse;
 import uk.gov.hmcts.reform.orgrolemapping.domain.model.JRDUserRequest;
 import uk.gov.hmcts.reform.orgrolemapping.domain.model.JudicialBookingRequest;
@@ -34,9 +32,7 @@ public class WiremockFixtures {
 
     public static final String RAS_CREATE_ASSIGNMENTS_URL = "/am/role-assignments";
 
-    public static final ObjectMapper OBJECT_MAPPER = new Jackson2ObjectMapperBuilder()
-            .modules(new Jdk8Module(), new JavaTimeModule())
-            .build();
+    public static final ObjectMapper OBJECT_MAPPER = JsonMapper.builder().build();
 
     public WiremockFixtures() {
         configureFor(WIRE_MOCK_SERVER.port());
@@ -46,7 +42,7 @@ public class WiremockFixtures {
         resetAllRequests();
     }
 
-    public void stubIdamConfig() throws JsonProcessingException {
+    public void stubIdamConfig() throws JacksonException {
 
         WIRE_MOCK_SERVER.stubFor(get(urlPathMatching("/o/.well-known/openid-configuration"))
                 .willReturn(aResponse()
@@ -64,7 +60,7 @@ public class WiremockFixtures {
 
     }
 
-    public void stubIdamCall() throws JsonProcessingException {
+    public void stubIdamCall() throws JacksonException {
 
         WIRE_MOCK_SERVER.stubFor(get(urlPathMatching("/o/userinfo"))
                 .willReturn(aResponse()
@@ -87,7 +83,7 @@ public class WiremockFixtures {
         return data1;
     }
 
-    public void stubIdamSystemUser() throws JsonProcessingException {
+    public void stubIdamSystemUser() throws JacksonException {
         WIRE_MOCK_SERVER.stubFor(post(urlPathMatching("/o/token"))
                 .willReturn(aResponse()
                         .withStatus(OK.value())
