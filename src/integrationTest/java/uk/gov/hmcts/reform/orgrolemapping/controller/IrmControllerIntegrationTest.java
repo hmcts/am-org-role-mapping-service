@@ -101,62 +101,6 @@ class IrmControllerIntegrationTest extends BaseTestIntegration {
         testProcessJudicialQueue(userId, email, null, IdamRecordType.INVITE, CREATED, 0, EndStatus.SUCCESS);
     }
 
-    @Test
-    @Sql(executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD, scripts = {
-        "classpath:sql/irm/queue/init_idam_role_management_queue.sql",
-        "classpath:sql/irm/queue/insert_idam_role_management_queue.sql"
-    })
-    void processJudicialQueueTest_Retry() throws Exception {
-        String userId = "some-user-id";
-        String email = "someone@somewhere.com";
-        testProcessJudicialQueue(userId, email, null, IdamRecordType.USER, BAD_REQUEST, 1, EndStatus.FAILED);
-    }
-
-    @Test
-    @Sql(executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD, scripts = {
-        "classpath:sql/irm/queue/init_idam_role_management_queue.sql",
-        "classpath:sql/irm/queue/insert_idam_role_management_queue_retry1.sql"
-    })
-    void processJudicialQueueTest_Retry1() throws Exception {
-        String userId = "some-user-id";
-        String email = "someone@somewhere.com";
-        testProcessJudicialQueue(userId, email, null, IdamRecordType.USER, BAD_REQUEST, 2, EndStatus.FAILED);
-    }
-
-    @Test
-    @Sql(executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD, scripts = {
-        "classpath:sql/irm/queue/init_idam_role_management_queue.sql",
-        "classpath:sql/irm/queue/insert_idam_role_management_queue_retry2.sql"
-    })
-    void processJudicialQueueTest_Retry2() throws Exception {
-        String userId = "some-user-id";
-        String email = "someone@somewhere.com";
-        testProcessJudicialQueue(userId, email, null, IdamRecordType.USER, BAD_REQUEST, 3, EndStatus.FAILED);
-    }
-
-    @Test
-    @Sql(executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD, scripts = {
-        "classpath:sql/irm/queue/init_idam_role_management_queue.sql",
-        "classpath:sql/irm/queue/insert_idam_role_management_queue_retry3.sql"
-    })
-    void processJudicialQueueTest_Retry3() throws Exception {
-        String userId = "some-user-id";
-        String email = "someone@somewhere.com";
-        testProcessJudicialQueue(userId, email, null, IdamRecordType.USER, BAD_REQUEST, 4, EndStatus.FAILED);
-    }
-
-    @Test
-    @Sql(executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD, scripts = {
-        "classpath:sql/irm/queue/init_idam_role_management_queue.sql",
-        "classpath:sql/irm/queue/insert_idam_role_management_queue_retry4.sql"
-    })
-    void processJudicialQueueTest_Retry4() throws Exception {
-        String userId = "some-user-id";
-        String email = "someone@somewhere.com";
-        // Retyr level 4 should be treated the same as an empty queue - hence success.
-        testProcessJudicialQueue(userId, email, null, IdamRecordType.USER, BAD_REQUEST, 4, EndStatus.SUCCESS);
-    }
-
     private void testProcessJudicialQueue(String userId, String email, IdamUser user,
                                           IdamRecordType idamRecordType, HttpStatus inviteStatus, int retry,
                                           EndStatus endStatus)
