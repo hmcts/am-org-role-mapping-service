@@ -3,6 +3,7 @@ package uk.gov.hmcts.reform.refdata;
 import tools.jackson.databind.json.JsonMapper;
 import au.com.dius.pact.consumer.MockServer;
 import au.com.dius.pact.consumer.dsl.DslPart;
+import au.com.dius.pact.consumer.dsl.PactDslJsonRootValue;
 import au.com.dius.pact.consumer.dsl.PactDslWithProvider;
 import au.com.dius.pact.consumer.junit5.PactConsumerTestExt;
 import au.com.dius.pact.consumer.junit5.PactTestFor;
@@ -167,9 +168,7 @@ public class RefDataJudicialProfileConsumerTestV2 {
                         .stringType("jurisdiction", "IA")
                         .stringType("ticket_description", "ticket")
                         .date("start_date", "yyyy-MM-dd")
-                        .array("service_codes", (s) -> {
-                            s.stringType("BFA1");
-                        })
+                        .minArrayLike("service_codes", 0, PactDslJsonRootValue.stringType("BFA1"), 1)
                         .stringType("ticket_code", "T1")
                         .date("end_date", "yyyy-MM-dd")
                         .stringType("appointment_id", "1")
