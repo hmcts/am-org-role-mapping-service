@@ -49,10 +49,27 @@ public class MockUtils {
 
     public static String generateDummyS2SToken(String serviceName) {
         return Jwts.builder()
-            .setSubject(serviceName)
-            .setIssuedAt(new Date())
-            .signWith(SignatureAlgorithm.HS256, TextCodec.BASE64.encode("AA"))
-            .compact();
+                .setSubject(serviceName)
+                .setIssuedAt(new Date())
+                .signWith(SignatureAlgorithm.HS256, TextCodec.BASE64.encode("AA"))
+                .compact();
+    }
+
+    private static String generateAuthToken(long ttlMillis) throws JOSEException {
+        JWTClaimsSet.Builder builder = new JWTClaimsSet.Builder()
+                .subject("ORM_Stub")
+                .issueTime(new Date())
+                .claim(TOKEN_NAME, ACCESS_TOKEN)
+                .expirationTime(new Date(System.currentTimeMillis() + ttlMillis));
+
+        SignedJWT signedJWT = new SignedJWT(
+                new JWSHeader.Builder(JWSAlgorithm.RS256)
+                        .keyID(KeyGenerator.getRsaJwk().getKeyID()).build(),
+                builder.build()
+        );
+        signedJWT.sign(new RSASSASigner(KeyGenerator.getRsaJwk()));
+
+        return signedJWT.serialize();
     }
 
     private static String generateAuthToken(long ttlMillis) throws JOSEException {
@@ -89,19 +106,19 @@ public class MockUtils {
     }
 
     public static void setSecurityAuthorities(String jwtToken,
-                                                    Authentication authenticationMock,
-                                                    String... authorities) {
+                                              Authentication authenticationMock,
+                                              String... authorities) {
 
         Jwt jwt = Jwt.withTokenValue(jwtToken)
-            .claim("aClaim", "aClaim")
-            .claim("aud", Lists.newArrayList(S2S_CCD_GW, S2S_ORM))
-            .header("aHeader", "aHeader")
-            .build();
+                .claim("aClaim", "aClaim")
+                .claim("aud", Lists.newArrayList(S2S_CCD_GW, S2S_ORM))
+                .header("aHeader", "aHeader")
+                .build();
         when(authenticationMock.getPrincipal()).thenReturn(jwt);
 
         Collection<? extends GrantedAuthority> authorityCollection = Stream.of(authorities)
-            .map(SimpleGrantedAuthority::new)
-            .collect(Collectors.toCollection(ArrayList::new));
+                .map(SimpleGrantedAuthority::new)
+                .collect(Collectors.toCollection(ArrayList::new));
 
         when(authenticationMock.getAuthorities()).thenAnswer(invocationOnMock -> authorityCollection);
 
