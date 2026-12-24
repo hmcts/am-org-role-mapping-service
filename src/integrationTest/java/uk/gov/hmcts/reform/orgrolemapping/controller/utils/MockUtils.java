@@ -72,23 +72,6 @@ public class MockUtils {
         return signedJWT.serialize();
     }
 
-    private static String generateAuthToken(long ttlMillis) throws JOSEException {
-        JWTClaimsSet.Builder builder = new JWTClaimsSet.Builder()
-                .subject("ORM_Stub")
-                .issueTime(new Date())
-                .claim(TOKEN_NAME, ACCESS_TOKEN)
-                .expirationTime(new Date(System.currentTimeMillis() + ttlMillis));
-
-        SignedJWT signedJWT = new SignedJWT(
-                new JWSHeader.Builder(JWSAlgorithm.RS256)
-                        .keyID(KeyGenerator.getRsaJwk().getKeyID()).build(),
-                builder.build()
-        );
-        signedJWT.sign(new RSASSASigner(KeyGenerator.getRsaJwk()));
-
-        return signedJWT.serialize();
-    }
-
     @NotNull
     public static HttpHeaders getHttpHeaders(String serviceName) throws JOSEException {
         HttpHeaders headers = new HttpHeaders();
